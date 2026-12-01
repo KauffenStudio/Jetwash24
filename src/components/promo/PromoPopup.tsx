@@ -35,14 +35,15 @@ declare global {
 }
 
 /**
- * Summer campaign popup: hand wash + express interior for 29,90€.
+ * Christmas campaign popup: Interior Expresso or Lavagem Exterior Express for
+ * 39,90€ each (antes 50€) until 31 December.
  *
  * Opens once per visitor on whichever comes first — a short dwell, a scroll
  * past the fold, or the mouse leaving for the tab bar — then remembers the
  * dismissal in localStorage so it never nags. It disarms itself the moment the
  * campaign ends (see lib/promo), so nothing has to be removed by hand.
  */
-export default function SummerPromoPopup() {
+export default function PromoPopup() {
   const t = useTranslations('promo');
   const locale = useLocale();
   const pathname = usePathname();
@@ -53,7 +54,8 @@ export default function SummerPromoPopup() {
   const openerRef = useRef<Element | null>(null);
 
   const percent = discountPercent(PROMO.price, PROMO.compareAtPrice);
-  const includes = t.raw('includes') as string[];
+  const interiorIncludes = t.raw('interiorIncludes') as string[];
+  const exteriorIncludes = t.raw('exteriorIncludes') as string[];
   // formatEuro() is pt-PT (comma decimal, trailing €); English prices read
   // "€29.90", so the separator and the symbol's side both follow the locale.
   const isPt = locale === 'pt';
@@ -94,7 +96,7 @@ export default function SummerPromoPopup() {
       openerRef.current = document.activeElement;
       setOpen(true);
       window.gtag?.('event', 'promo_view', {
-        promo_id: 'summer-2026',
+        promo_id: PROMO.analyticsId,
         value: PROMO.price,
         currency: 'EUR',
       });
@@ -187,14 +189,30 @@ export default function SummerPromoPopup() {
     { value: seconds, label: t('countdown.seconds') },
   ];
 
-  const onBook = () => {
+  const onBook = (serviceId?: string) => {
     window.gtag?.('event', 'promo_click', {
-      promo_id: 'summer-2026',
+      promo_id: PROMO.analyticsId,
+      service_id: serviceId ?? 'whatsapp',
       value: PROMO.price,
       currency: 'EUR',
     });
     close();
   };
+
+  const groups = [
+    {
+      serviceId: PROMO.interiorServiceId,
+      title: t('interiorTitle'),
+      cta: t('ctaInterior'),
+      items: interiorIncludes,
+    },
+    {
+      serviceId: PROMO.exteriorServiceId,
+      title: t('exteriorTitle'),
+      cta: t('ctaExterior'),
+      items: exteriorIncludes,
+    },
+  ];
 
   return (
     <div
@@ -216,7 +234,7 @@ export default function SummerPromoPopup() {
         aria-modal="true"
         aria-labelledby="promo-title"
         tabIndex={-1}
-        className="relative w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-lg border border-gold/30 bg-[#0A0A0A] shadow-[0_24px_80px_rgba(0,0,0,0.7)] animate-slide-up motion-reduce:animate-none focus:outline-none"
+        className="relative w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-lg border border-gold/30 bg-[#0A0A0A] shadow-[0_24px_80px_rgba(0,0,0,0.7)] animate-slide-up motion-reduce:animate-none focus:outline-none"
       >
         {/* Gold glow behind the price, echoing the hero treatment */}
         <div
@@ -298,46 +316,54 @@ export default function SummerPromoPopup() {
             </div>
           </div>
 
-          {/* What's included */}
-          <ul className="mt-5 grid gap-1.5">
-            {includes.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm text-white/75">
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#C9A84C"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="mt-0.5 shrink-0"
-                  aria-hidden="true"
+          {/* The two services on offer, each with its own way in */}
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {groups.map((group) => (
+              <div
+                key={group.serviceId}
+                className="flex flex-col rounded border border-white/10 bg-white/[0.03] p-4"
+              >
+                <p className="text-sm font-bold text-white">{group.title}</p>
+                <ul className="mt-2.5 grid flex-1 gap-1.5">
+                  {group.items.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-[13px] leading-snug text-white/70">
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#C9A84C"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="mt-0.5 shrink-0"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={`/${locale}/booking?serviceId=${group.serviceId}`}
+                  onClick={() => onBook(group.serviceId)}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded bg-gold px-4 py-3 text-sm font-bold tracking-wide text-black transition-all duration-200 hover:bg-gold-light hover:scale-[1.02] motion-reduce:hover:scale-100"
                 >
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-                {item}
-              </li>
+                  {group.cta}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </Link>
+              </div>
             ))}
-          </ul>
-
-          {/* CTAs */}
-          <Link
-            href={`/${locale}/booking?serviceId=${PROMO.serviceId}`}
-            onClick={onBook}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded bg-gold px-6 py-3.5 text-base font-bold tracking-wide text-black transition-all duration-200 hover:bg-gold-light hover:scale-[1.02] motion-reduce:hover:scale-100"
-          >
-            {t('cta')}
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </Link>
+          </div>
 
           <a
             href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t('whatsappMessage'))}`}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={onBook}
+            onClick={() => onBook()}
             className="mt-3 flex w-full items-center justify-center gap-2 rounded border border-white/15 px-6 py-3 text-sm font-semibold text-white/80 hover:border-white/30 hover:text-white"
           >
             {t('whatsapp')}

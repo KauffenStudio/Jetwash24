@@ -1,48 +1,53 @@
 /**
- * Summer 2026 promotion — single source of truth.
+ * Christmas 2026 promotion — single source of truth.
  *
- * Everything about the campaign (price, deadline, which service it books)
- * lives here so the popup, the booking wizard and any future banner can never
- * drift apart. To end the campaign early, set `PROMO.endsAt` to a past date —
- * every surface hides itself automatically, no code changes needed.
+ * The two express services (Interior Expresso and Lavagem Exterior Express)
+ * are shown at 39,90€ against a struck-through 50€ until 31 December. The
+ * prices themselves live in the database (supabase/migrations/011); this file
+ * decides *when* the campaign is shown.
  *
- * The matching bookable service is seeded in prisma/seed.ts as
- * `svc-summer-promo`; deactivate it there (isActive: false) once the campaign
- * is over, otherwise it stays selectable in the wizard after the popup is gone.
+ * Every campaign surface — the popup, the "Natal" tag on the service cards,
+ * and the struck-through 50€ on the promoted services — asks `isPromoLive()`,
+ * so on 1 January they all switch off by themselves. The price stays at
+ * 39,90€ afterwards; change it in /admin → Serviços if it should move.
+ *
+ * Owner's call (1 Dec 2026): show "antes 50€" even though both services were
+ * at 19,90€ for the previous three months — flagged as a misleading-reference
+ * price risk (DL 57/2008, DL 70/2007) and accepted.
  */
 
-/** Service id the promo CTA pre-selects in the booking wizard. */
-export const PROMO_SERVICE_ID = 'svc-summer-promo';
+/** Database ids of the services on Christmas offer. */
+export const PROMO_SERVICE_IDS = ['svc-express-interior', 'svc-hand-wash'] as const;
+
+/** Slugs of the SEO service pages (src/content/services.ts) that front them. */
+export const PROMO_PAGE_SLUGS = ['interior-detailing', 'exterior-detailing'] as const;
 
 /**
- * End of the campaign, in Lisbon time (WEST, UTC+1 in September).
- *
- * The brief said "31 de setembro", a day that does not exist — September has
- * 30 days — so the deadline is the last real moment of the month.
+ * The retired summer bundle (category FULL, sortOrder 0). Deactivated by
+ * migration 011; the service lists still skip it so that, if it is ever
+ * switched back on, it cannot take the Pacote Completo slot.
  */
-export const PROMO_ENDS_AT = new Date('2026-09-30T23:59:59+01:00');
+export const SUMMER_BUNDLE_ID = 'svc-summer-promo';
+
+/** End of the campaign, in Lisbon time (WET, UTC+0 in December). */
+export const PROMO_ENDS_AT = new Date('2026-12-31T23:59:59+00:00');
 
 export const PROMO = {
-  serviceId: PROMO_SERVICE_ID,
   endsAt: PROMO_ENDS_AT,
-  /** Promotional price for a small car, before vehicle-size adjustments. */
-  price: 29.9,
-  /**
-   * What the bundle costs booked separately: the express exterior wash and
-   * the express interior are 19,90€ each as of 23 August 2026.
-   *
-   * This must stay equal to the sum of those two live prices. Announcing a
-   * reduction against a reference price that was never charged is what the
-   * price-indication rules (DL 109-G/2021) exist to stop, so if either
-   * service moves, this moves with it — scripts/seed-summer-promo.mjs checks
-   * the sum against the database and warns when they disagree.
-   */
-  compareAtPrice: 39.8,
+  /** Price of each promoted service for a small car, before size surcharges. */
+  price: 39.9,
+  /** Struck-through reference price shown while the campaign runs. */
+  compareAtPrice: 50,
+  /** Service the popup's two CTAs pre-select in the booking wizard. */
+  interiorServiceId: 'svc-express-interior',
+  exteriorServiceId: 'svc-hand-wash',
+  /** Analytics id for promo_view / promo_click. */
+  analyticsId: 'christmas-2026',
   /** localStorage key — versioned so a future campaign is not pre-dismissed. */
-  storageKey: 'jw24:promo:summer-2026:dismissed',
+  storageKey: 'jw24:promo:christmas-2026:dismissed',
 } as const;
 
-/** Amount saved versus booking the two services separately. */
+/** Amount saved on each promoted service. */
 export const PROMO_SAVING = PROMO.compareAtPrice - PROMO.price;
 
 /**
@@ -53,6 +58,36 @@ export const PROMO_SAVING = PROMO.compareAtPrice - PROMO.price;
  */
 export function isPromoLive(now: Date = new Date()): boolean {
   return now.getTime() < PROMO.endsAt.getTime();
+}
+
+/** Whether a service id (database) or slug (SEO page) is on Christmas offer. */
+export function isPromoKey(key: string): boolean {
+  return (
+    (PROMO_SERVICE_IDS as readonly string[]).includes(key) ||
+    (PROMO_PAGE_SLUGS as readonly string[]).includes(key)
+  );
+}
+
+/** Whether to show the "Natal · até 31/12" tag next to this service right now. */
+export function showsPromoTag(key: string, now: Date = new Date()): boolean {
+  return isPromoKey(key) && isPromoLive(now);
+}
+
+/**
+ * The struck-through price to show for a service, or null for none.
+ *
+ * Promoted services lose their reference price the moment the campaign ends,
+ * so "antes 50€" can never outlive 31 December even though it is stored in the
+ * database. Every other service shows its compareAtPrice unchanged.
+ */
+export function visibleCompareAt(
+  key: string,
+  compareAtPrice: number | null | undefined,
+  now: Date = new Date()
+): number | null {
+  if (!compareAtPrice) return null;
+  if (isPromoKey(key) && !isPromoLive(now)) return null;
+  return compareAtPrice;
 }
 
 /** Milliseconds left, floored at 0 so a finished campaign never goes negative. */

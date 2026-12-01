@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { SERVICES } from '@/content/services';
 import { discountPercent, formatEuro } from '@/lib/utils';
 import DiscountBadge from '@/components/ui/DiscountBadge';
+import PromoTag from '@/components/ui/PromoTag';
+import { showsPromoTag, visibleCompareAt } from '@/lib/promo';
 import { SITE_URL } from '@/lib/seo/business';
 import Reveal from '@/components/ui/Reveal';
 import TiltCard from '@/components/ui/TiltCard';
@@ -76,7 +78,8 @@ export default function ServicesHubPage({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {SERVICES.map((service, i) => {
               const copy = isPt ? service.pt : service.en;
-              const discount = discountPercent(service.fromPrice, service.compareAtPrice);
+              const compareAt = visibleCompareAt(service.slug, service.compareAtPrice);
+              const discount = discountPercent(service.fromPrice, compareAt);
               return (
                 <Reveal key={service.slug} delay={i * 70}>
                   <TiltCard className="h-full rounded-2xl">
@@ -90,6 +93,7 @@ export default function ServicesHubPage({
                             {copy.eyebrow}
                           </span>
                           {discount !== null && <DiscountBadge percent={discount} />}
+                          {showsPromoTag(service.slug) && <PromoTag locale={locale} />}
                         </span>
                         <span className="text-sm text-surface-400">
                           {isPt ? service.durationLabelPt : service.durationLabelEn}
@@ -102,9 +106,9 @@ export default function ServicesHubPage({
                       <div className="mt-6 flex items-center justify-between border-t border-surface-100 pt-5">
                         <p className="text-black">
                           <span className="text-xs text-surface-400">{isPt ? 'desde' : 'from'}</span>{' '}
-                          {service.compareAtPrice && service.compareAtPrice > service.fromPrice && (
+                          {compareAt && compareAt > service.fromPrice && (
                             <span className="text-base font-semibold text-surface-400 line-through mr-1.5">
-                              {formatEuro(service.compareAtPrice)}€
+                              {formatEuro(compareAt)}€
                             </span>
                           )}
                           <span className="text-2xl font-black">{formatEuro(service.fromPrice)}€</span>

@@ -10,7 +10,7 @@ import Footer from '@/components/ui/Footer';
 import WhatsAppButton from '@/components/ui/WhatsAppButton';
 import LocalBusinessSchema from '@/components/seo/LocalBusinessSchema';
 import WebSiteSchema from '@/components/seo/WebSiteSchema';
-import SummerPromoPopup from '@/components/promo/SummerPromoPopup';
+import PromoPopup from '@/components/promo/PromoPopup';
 import { SITE_URL, LOCALES } from '@/lib/seo/business';
 import '../globals.css';
 
@@ -165,7 +165,7 @@ export default async function LocaleLayout({
             <main>{children}</main>
             <Footer />
             <WhatsAppButton />
-            <SummerPromoPopup />
+            <PromoPopup />
           </SessionProvider>
         </NextIntlClientProvider>
       </body>

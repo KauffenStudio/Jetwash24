@@ -3,7 +3,8 @@ import { getTranslations, getLocale } from 'next-intl/server';
 import { prisma } from '@/lib/prisma';
 import { discountPercent, formatDurationLabel, formatEuro } from '@/lib/utils';
 import DiscountBadge from '@/components/ui/DiscountBadge';
-import { PROMO_SERVICE_ID } from '@/lib/promo';
+import PromoTag from '@/components/ui/PromoTag';
+import { SUMMER_BUNDLE_ID, showsPromoTag, visibleCompareAt } from '@/lib/promo';
 
 async function getServices() {
   return prisma.service.findMany({
@@ -20,12 +21,11 @@ export default async function ServicesSection() {
   const interior = services.filter((s) => s.category === 'INTERIOR');
   const exterior = services.filter((s) => s.category === 'EXTERIOR');
   const polishing = services.filter((s) => s.category === 'POLISHING');
-  // The summer campaign bundle is also category FULL and sorts first, so a
+  // The retired summer bundle is also category FULL and sorts first, so a
   // plain find() on the category would put its 29,90€ in the Pacote Completo
-  // slot — and price it against the package's 149,80€ reference, advertising
-  // a discount that does not exist. This slot means one specific service.
+  // slot if it were ever reactivated. This slot means one specific service.
   const fullPackage = services.find(
-    (s) => s.category === 'FULL' && s.id !== PROMO_SERVICE_ID
+    (s) => s.category === 'FULL' && s.id !== SUMMER_BUNDLE_ID
   );
 
   const originalPrice = 149.8; // Interior Detalhada 79,90€ + Exterior Detalhada 69,90€
@@ -212,7 +212,9 @@ type ServiceRow = Awaited<ReturnType<typeof getServices>>[0];
 function ServiceCard({ service, locale }: { service: ServiceRow; locale: string }) {
   const name = locale === 'pt' ? service.namePt : service.nameEn;
   const includes = locale === 'pt' ? service.includesPt : service.includesEn;
-  const discount = discountPercent(service.price, service.compareAtPrice);
+  const compareAt = visibleCompareAt(service.id, service.compareAtPrice);
+  const discount = discountPercent(service.price, compareAt);
+  const onPromo = showsPromoTag(service.id);
 
   return (
     <Link
@@ -225,12 +227,13 @@ function ServiceCard({ service, locale }: { service: ServiceRow; locale: string 
             <h3 className="font-bold text-black text-base group-hover:text-gold transition-colors">{name}</h3>
             {discount !== null && <DiscountBadge percent={discount} />}
           </div>
+          {onPromo && <PromoTag locale={locale} className="mt-1.5" />}
           <p className="text-surface-400 text-xs mt-0.5">{formatDurationLabel(service.duration, locale)}</p>
         </div>
         <div className="flex items-center gap-2">
           <p className="flex items-baseline gap-1.5">
-            {service.compareAtPrice && service.compareAtPrice > service.price && (
-              <span className="text-sm font-semibold text-surface-400 line-through">{formatEuro(service.compareAtPrice)}€</span>
+            {compareAt && compareAt > service.price && (
+              <span className="text-sm font-semibold text-surface-400 line-through">{formatEuro(compareAt)}€</span>
             )}
             <span className="text-2xl font-black text-black">{formatEuro(service.price)}€</span>
           </p>

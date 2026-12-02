@@ -128,8 +128,8 @@ export const SERVICES: ServiceContent[] = [
   },
   {
     slug: 'exterior-detailing',
-    fromPrice: 29.9,
-    compareAtPrice: 40,
+    fromPrice: 39.9,
+    compareAtPrice: 50,
     durationLabelPt: '30 min – 1 h 30',
     durationLabelEn: '30 min – 1 h 30',
     pt: {

@@ -266,10 +266,10 @@
     "tooltip": "Falar connosco no WhatsApp"
   },
   "promo": {
-    "eyebrow": "Promoção de Verão",
-    "title": "Até 30 de setembro: por dentro e por fora, 29,90€",
-    "subtitle": "Depois volta aos 39,80€. Lavagem à mão por fora, aspiração e tablier por dentro — em 70 minutos.",
-    "save": "Poupa {amount}€ nesta reserva.",
+    "eyebrow": "Promoção de Natal",
+    "title": "Até 31 de dezembro: interior ou exterior por 39,90€",
+    "subtitle": "Escolha o Interior Expresso ou a Lavagem Exterior Express — cada um por 39,90€ em vez de 50€. Ou ofereça os dois ao seu carro antes das festas.",
+    "save": "Poupa {amount}€ em cada serviço.",
     "countdown": {
       "label": "Termina em",
       "days": "dias",
@@ -277,18 +277,23 @@
       "minutes": "min",
       "seconds": "seg"
     },
-    "includes": [
-      "Lavagem manual exterior — sem escovas de rolo",
-      "Limpeza das jantes e brilho nos pneus",
-      "Secagem com microfibra, sem riscos na pintura",
-      "Aspiração interior express",
-      "Lavagem do tablier incluída",
-      "Vidros interiores sem marcas"
+    "interiorTitle": "Interior Expresso",
+    "interiorIncludes": [
+      "Aspiração interior",
+      "Tablier e plásticos das portas",
+      "Vidros interiores e neutralizador de odores"
     ],
-    "cta": "Reservar por 29,90€",
+    "ctaInterior": "Reservar interior",
+    "exteriorTitle": "Lavagem Exterior Express",
+    "exteriorIncludes": [
+      "Lavagem manual — sem escovas de rolo",
+      "Jantes limpas e brilho nos pneus",
+      "Secagem com microfibra"
+    ],
+    "ctaExterior": "Reservar exterior",
     "whatsapp": "Prefiro falar no WhatsApp",
-    "whatsappMessage": "Olá! Quero a promoção de verão: lavagem manual exterior + interior express por 29,90€.",
-    "finePrint": "Preço para carro pequeno; +10€ médio, +20€ SUV, +30€ veículo grande. Válido em reservas até 30 de setembro de 2026, sujeito a disponibilidade. A partir de 1 de outubro volta aos 39,80€.",
+    "whatsappMessage": "Olá! Quero a promoção de Natal: 39,90€ no interior expresso / lavagem exterior express.",
+    "finePrint": "Preço por serviço para carro pequeno; +10€ médio, +20€ SUV, +30€ veículo grande, +50€ supercarro. Válido em reservas feitas até 31 de dezembro de 2026, sujeito a disponibilidade.",
     "dismiss": "Agora não, obrigado",
     "aria": {
       "close": "Fechar promoção"

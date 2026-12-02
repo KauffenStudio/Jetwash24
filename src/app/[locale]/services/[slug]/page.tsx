@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation';
 import { getService, SERVICE_SLUGS } from '@/content/services';
 import { discountPercent, formatEuro } from '@/lib/utils';
 import DiscountBadge from '@/components/ui/DiscountBadge';
+import PromoTag from '@/components/ui/PromoTag';
+import { showsPromoTag, visibleCompareAt } from '@/lib/promo';
 import { SORTED_ARTICLES } from '@/content/blog';
 import { SITE_URL } from '@/lib/seo/business';
 import Reveal from '@/components/ui/Reveal';
@@ -59,7 +61,8 @@ export default function ServicePage({
 
   const isPt = locale === 'pt';
   const copy = isPt ? service.pt : service.en;
-  const heroDiscount = discountPercent(service.fromPrice, service.compareAtPrice);
+  const compareAt = visibleCompareAt(slug, service.compareAtPrice);
+  const heroDiscount = discountPercent(service.fromPrice, compareAt);
   const related = SORTED_ARTICLES.filter((a) => a.relatedService === slug).slice(0, 2);
 
   return (
@@ -105,12 +108,18 @@ export default function ServicePage({
               </Link>
               <p className="text-white/70">
                 <span className="text-xs text-white/40">{isPt ? 'desde' : 'from'}</span>{' '}
-                {service.compareAtPrice && service.compareAtPrice > service.fromPrice && (
-                  <span className="text-xl font-semibold text-white/35 line-through">{formatEuro(service.compareAtPrice)}€</span>
+                {compareAt && compareAt > service.fromPrice && (
+                  <span className="text-xl font-semibold text-white/35 line-through">{formatEuro(compareAt)}€</span>
                 )}{' '}
                 <span className="text-3xl font-black text-white">{formatEuro(service.fromPrice)}€</span>{' '}
                 {heroDiscount !== null && <DiscountBadge percent={heroDiscount} variant="dark" className="align-middle" />}{' '}
                 <span className="text-sm text-white/40">· {isPt ? service.durationLabelPt : service.durationLabelEn}</span>
+                {showsPromoTag(slug) && (
+                  <>
+                    {' '}
+                    <PromoTag locale={locale} variant="dark" className="align-middle" />
+                  </>
+                )}
               </p>
             </div>
           </Reveal>

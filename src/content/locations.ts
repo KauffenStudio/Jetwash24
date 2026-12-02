@@ -357,7 +357,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Vale a pena detalhar o carro antes de o devolver no aeroporto?',
-          a: 'Muitas vezes sim. As empresas de aluguer cobram taxas de limpeza quando o carro é entregue sujo, e essas taxas podem ultrapassar facilmente o preço de uma lavagem. A nossa Lavagem Exterior Express custa 29,90€ e demora 30 minutos; o interior expresso fica em 39,90€. Estamos a cerca de 30 minutos do aeroporto.',
+          a: 'Muitas vezes sim. As empresas de aluguer cobram taxas de limpeza quando o carro é entregue sujo, e essas taxas podem ultrapassar facilmente o preço de uma lavagem. A nossa Lavagem Exterior Express custa 39,90€ e demora 30 minutos; o interior expresso também fica em 39,90€. Estamos a cerca de 30 minutos do aeroporto.',
         },
         {
           q: 'Conseguem recuperar faróis muito amarelados?',
@@ -401,7 +401,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Is it worth detailing the car before returning it at the airport?',
-          a: 'Often yes. Rental companies charge cleaning fees when a car is returned dirty, and those fees can easily exceed the price of a wash. Our Express Exterior Wash is €29.90 and takes 30 minutes; the express interior is €39.90. We are about 30 minutes from Faro airport.',
+          a: 'Often yes. Rental companies charge cleaning fees when a car is returned dirty, and those fees can easily exceed the price of a wash. Our Express Exterior Wash is €39.90 and takes 30 minutes; the express interior is also €39.90. We are about 30 minutes from Faro airport.',
         },
         {
           q: 'Can you fix badly yellowed headlights?',

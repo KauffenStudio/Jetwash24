@@ -4,7 +4,8 @@ import { useTranslations, useLocale } from 'next-intl';
 import { Service, VehicleSize } from '@/types';
 import { discountPercent, formatDurationLabel, getVehicleAdjustment, formatEuro } from '@/lib/utils';
 import DiscountBadge from '@/components/ui/DiscountBadge';
-import { PROMO_SERVICE_ID } from '@/lib/promo';
+import PromoTag from '@/components/ui/PromoTag';
+import { SUMMER_BUNDLE_ID, showsPromoTag, visibleCompareAt } from '@/lib/promo';
 
 interface ServiceStepProps {
   services: Service[];
@@ -32,15 +33,11 @@ export default function ServiceStep({
   const interior = services.filter((s) => s.category === 'INTERIOR');
   const exterior = services.filter((s) => s.category === 'EXTERIOR');
   const polishing = services.filter((s) => s.category === 'POLISHING');
-  // See ServicesSection: the campaign bundle shares the FULL category but is
-  // not the Pacote Completo. Excluding it here also stopped the package from
-  // disappearing out of the wizard entirely, which made it unbookable.
+  // See ServicesSection: the retired summer bundle shares the FULL category
+  // but is not the Pacote Completo, so it must never take this slot.
   const fullPackage = services.find(
-    (s) => s.category === 'FULL' && s.id !== PROMO_SERVICE_ID
+    (s) => s.category === 'FULL' && s.id !== SUMMER_BUNDLE_ID
   );
-  // Rendered on its own so someone arriving from the popup can see what was
-  // pre-selected, and someone who dismissed the popup can still find it.
-  const promo = services.find((s) => s.id === PROMO_SERVICE_ID);
 
   const originalPrice = 149.8; // Interior Detalhada 79,90€ + Exterior Detalhada 69,90€
 
@@ -48,19 +45,6 @@ export default function ServiceStep({
     <div className="animate-slide-up">
       <h2 className="text-2xl sm:text-3xl font-black text-black mb-2">{t('title')}</h2>
       <p className="text-surface-500 mb-8">{t('subtitle')}</p>
-
-      {/* Promoção de Verão — first, because it is the cheapest way in */}
-      {promo && (
-        <ServiceGroup
-          label={locale === 'pt' ? 'Promoção' : 'Offer'}
-          services={[promo]}
-          selectedServiceId={selectedServiceId}
-          vehicleAdj={vehicleAdj}
-          locale={locale}
-          onSelect={onSelect}
-          className="mb-8"
-        />
-      )}
 
       {/* Interior */}
       <ServiceGroup
@@ -223,10 +207,9 @@ function ServiceGroup({
           const name = locale === 'pt' ? service.namePt : service.nameEn;
           const includes = locale === 'pt' ? service.includesPt : service.includesEn;
           const displayPrice = service.price + vehicleAdj;
+          const compareAt = visibleCompareAt(service.id, service.compareAtPrice);
           const displayCompareAt =
-            service.compareAtPrice && service.compareAtPrice > service.price
-              ? service.compareAtPrice + vehicleAdj
-              : null;
+            compareAt && compareAt > service.price ? compareAt + vehicleAdj : null;
           // Derived from the prices actually shown: the vehicle surcharge applies
           // to both, so the percentage on screen always matches the numbers on screen.
           const discount = discountPercent(displayPrice, displayCompareAt);
@@ -259,8 +242,11 @@ function ServiceGroup({
                       {formatDurationLabel(service.duration, locale)}
                     </span>
                   </div>
-                  <h4 className={`font-bold text-base mb-2 ${isSelected ? 'text-white' : 'text-black'}`}>
+                  <h4 className={`font-bold text-base mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 ${isSelected ? 'text-white' : 'text-black'}`}>
                     {name}
+                    {showsPromoTag(service.id) && (
+                      <PromoTag locale={locale} variant={isSelected ? 'dark' : 'light'} />
+                    )}
                   </h4>
                   <div className="flex flex-wrap gap-x-4 gap-y-1">
                     {includes.slice(0, 4).map((item, i) => (

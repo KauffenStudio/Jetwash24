@@ -39,16 +39,12 @@ export const HOME_FAQ: LocalizedFaq = {
       a: 'Depende do serviço. A Lavagem Exterior Express demora cerca de 30 minutos e a Limpeza Interior Expresso 40 minutos. Os serviços detalhados levam entre 1h30 e 2 horas, e o Pacote Completo, que junta interior e exterior, cerca de 3 horas. Cada serviço mostra a duração estimada no momento da reserva.',
     },
     {
-      q: 'Quanto custa polir um carro na JetWash24?',
-      a: 'O Polimento de Brilho começa em 149€ e demora entre 2h30 e 3 horas. É um polimento a máquina numa fase, com lavagem segura, descontaminação com clay bar e selante final: devolve brilho e profundidade à pintura e atenua marcas de lavagem ligeiras. Avaliamos sempre a pintura antes de começar.',
-    },
-    {
       q: 'Qual a diferença entre uma lavagem e um detailing?',
       a: 'Uma lavagem remove a sujidade à superfície e demora 30 a 40 minutos. Um detailing trata cada material com o produto certo — extração de manchas nos tecidos, hidratação do couro, descontaminação e proteção da pintura — e demora de 1h30 a 3 horas. A lavagem mantém o carro; o detailing recupera-o.',
     },
     {
       q: 'Removem areia da praia e pelos de animais?',
-      a: 'Sim. A areia é o problema mais comum no Algarve e sai com aspiração profunda, já incluída em qualquer serviço de interior a partir de 39,90€. Os pelos de animal exigem ferramentas próprias e trabalho manual que o aspirador não resolve sozinho, por isso são um extra de 12€.',
+      a: 'Sim. A areia é o problema mais comum no Algarve e sai com aspiração profunda, já incluída em qualquer serviço de interior a partir de 51,90€. Os pelos de animal exigem ferramentas próprias e trabalho manual que o aspirador não resolve sozinho, por isso são um extra de 20€.',
     },
     {
       q: 'Que formas de pagamento aceitam?',
@@ -77,16 +73,12 @@ export const HOME_FAQ: LocalizedFaq = {
       a: 'It depends on the service. The Express Exterior Wash takes about 30 minutes and the Express Interior Refresh 40 minutes. The detailed services take between 1h30 and 2 hours, and the Complete Package, which combines interior and exterior, around 3 hours. Each service shows its estimated duration when you book.',
     },
     {
-      q: 'How much does it cost to polish a car at JetWash24?',
-      a: 'The Gloss Polish starts at €149 and takes 2h30 to 3 hours. It is a single-stage machine polish with a safe wash, clay-bar decontamination and a protective sealant: it brings gloss and depth back to the paint and softens light wash marks. We always assess the paint before starting.',
-    },
-    {
       q: 'What is the difference between a wash and a detail?',
       a: 'A wash removes surface dirt and takes 30 to 40 minutes. A detail treats each material with the right product — stain extraction from fabric, leather conditioning, decontamination and paint protection — and takes from 1h30 to 3 hours. A wash maintains the car; a detail brings it back.',
     },
     {
       q: 'Do you remove beach sand and pet hair?',
-      a: 'Yes. Sand is the most common problem in the Algarve and comes out with the deep vacuum already included in any interior service from €39.90. Pet hair needs dedicated tools and hand work that a vacuum alone will not solve, so it is a €12 add-on.',
+      a: 'Yes. Sand is the most common problem in the Algarve and comes out with the deep vacuum already included in any interior service from €51.90. Pet hair needs dedicated tools and hand work that a vacuum alone will not solve, so it is a €20 add-on.',
     },
     {
       q: 'Which payment methods do you accept?',

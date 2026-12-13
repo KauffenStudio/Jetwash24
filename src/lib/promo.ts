@@ -29,8 +29,19 @@ export const PROMO_PAGE_SLUGS = ['interior-detailing', 'exterior-detailing'] as 
  */
 export const SUMMER_BUNDLE_ID = 'svc-summer-promo';
 
-/** End of the campaign, in Lisbon time (WET, UTC+0 in December). */
-export const PROMO_ENDS_AT = new Date('2026-12-31T23:59:59+00:00');
+/**
+ * The two services the Pacote Completo bundles. Its "poupança" is measured
+ * against booking these separately, at their live database prices.
+ */
+export const DETAILED_INTERIOR_ID = 'svc-full-interior';
+export const DETAILED_EXTERIOR_ID = 'svc-exterior-premium';
+
+/**
+ * End of the campaign, in Lisbon time (WET, UTC+0 in December). Planned for
+ * 31 December; the owner ended it on 13 Dec 2026 with the +30 % price rise
+ * (migration 013), which lifted both express services to 51,90€.
+ */
+export const PROMO_ENDS_AT = new Date('2026-12-13T00:00:00+00:00');
 
 export const PROMO = {
   endsAt: PROMO_ENDS_AT,

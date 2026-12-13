@@ -94,7 +94,7 @@ export const ARTICLES: Article[] = [
     slug: 'proteger-pintura-verao',
     date: '2026-06-02',
     cover: '/blog/proteger-pintura-verao.jpg',
-    relatedService: 'gloss-polish',
+    relatedService: 'exterior-detailing',
     pt: {
       category: 'Proteção',
       title: 'Como proteger a pintura do carro no verão algarvio',
@@ -320,7 +320,7 @@ export const ARTICLES: Article[] = [
     slug: 'revestimento-ceramico-vs-cera',
     date: '2026-06-08',
     cover: '/blog/proteger-pintura-verao.jpg',
-    relatedService: 'gloss-polish',
+    relatedService: 'exterior-detailing',
     pt: {
       category: 'Proteção',
       title: 'Revestimento cerâmico vs. cera: qual escolher no Algarve?',
@@ -507,7 +507,7 @@ export const ARTICLES: Article[] = [
         { type: 'ul', items: [
           'Interior detalhado — bancos, tapetes e cheiro a novo são o que mais impressiona',
           'Restauro de faróis — faróis transparentes rejuvenescem a frente do carro',
-          'Polimento — devolve brilho e profundidade à cor',
+          'Exterior detalhado — pintura descontaminada e protegida, com outro brilho',
           'Limpeza de jantes e pneus — o detalhe que fecha a boa impressão',
         ] },
         { type: 'h2', text: 'Fotos que vendem' },
@@ -532,7 +532,7 @@ export const ARTICLES: Article[] = [
         { type: 'ul', items: [
           'Detailed interior — fresh seats, mats and smell are what impress most',
           'Headlight restoration — clear headlights rejuvenate the front of the car',
-          'Polishing — brings gloss and depth back to the colour',
+          'Detailed exterior — decontaminated, protected paint with a fresh shine',
           'Wheel and tyre cleaning — the detail that completes the impression',
         ] },
         { type: 'h2', text: 'Photos that sell' },

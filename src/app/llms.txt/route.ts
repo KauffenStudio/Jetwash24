@@ -32,7 +32,7 @@ function build(): string {
   lines.push('# JetWash24 Detailing');
   lines.push('');
   lines.push(
-    `> Professional car detailing centre in Guia, Albufeira, Algarve: interior and exterior cleaning, machine polishing and headlight restoration, bookable online. Located at ${BUSINESS.address.streetAddress}, ${BUSINESS.address.addressLocality} ${BUSINESS.address.postalCode}, a 3-minute walk from Algarve Shopping. Open every day ${BUSINESS.openingHours.opens}–${BUSINESS.openingHours.closes}. Site is bilingual: Portuguese under /pt and English under /en.`
+    `> Professional car detailing centre in Guia, Albufeira, Algarve: interior and exterior cleaning and headlight restoration, bookable online. Located at ${BUSINESS.address.streetAddress}, ${BUSINESS.address.addressLocality} ${BUSINESS.address.postalCode}, a 3-minute walk from Algarve Shopping. Open every day ${BUSINESS.openingHours.opens}–${BUSINESS.openingHours.closes}. Site is bilingual: Portuguese under /pt and English under /en.`
   );
   lines.push('');
   lines.push(

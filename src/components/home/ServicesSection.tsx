@@ -4,7 +4,13 @@ import { prisma } from '@/lib/prisma';
 import { discountPercent, formatDurationLabel, formatEuro } from '@/lib/utils';
 import DiscountBadge from '@/components/ui/DiscountBadge';
 import PromoTag from '@/components/ui/PromoTag';
-import { SUMMER_BUNDLE_ID, showsPromoTag, visibleCompareAt } from '@/lib/promo';
+import {
+  DETAILED_EXTERIOR_ID,
+  DETAILED_INTERIOR_ID,
+  SUMMER_BUNDLE_ID,
+  showsPromoTag,
+  visibleCompareAt,
+} from '@/lib/promo';
 
 async function getServices() {
   return prisma.service.findMany({
@@ -28,7 +34,11 @@ export default async function ServicesSection() {
     (s) => s.category === 'FULL' && s.id !== SUMMER_BUNDLE_ID
   );
 
-  const originalPrice = 149.8; // Interior Detalhada 79,90€ + Exterior Detalhada 69,90€
+  // The package is compared against booking its two halves separately, at
+  // their live prices, so the saving follows any price change made in /admin.
+  const detailedInterior = services.find((s) => s.id === DETAILED_INTERIOR_ID);
+  const detailedExterior = services.find((s) => s.id === DETAILED_EXTERIOR_ID);
+  const originalPrice = (detailedInterior?.price ?? 0) + (detailedExterior?.price ?? 0);
   const saving = fullPackage ? originalPrice - fullPackage.price : 0;
   const packageDiscount = fullPackage ? discountPercent(fullPackage.price, originalPrice) : null;
 
@@ -73,7 +83,7 @@ export default async function ServicesSection() {
           </div>
         </div>
 
-        {/* ── Polimento — full-width row, two tiers side by side ─────────── */}
+        {/* ── Faróis (POLISHING category) — full-width row ───────────────── */}
         {polishing.length > 0 && (
           <div className="mb-6">
             <p className="text-sm font-black tracking-[0.2em] uppercase text-black mb-4 flex items-center gap-3">
@@ -174,10 +184,10 @@ export default async function ServicesSection() {
               <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <p className="text-white/30 text-xs">
                   {locale === 'pt' ? 'Interior Detalhada' : 'Detailed Interior'}{' '}
-                  <span className="line-through">79,90€</span>
+                  <span className="line-through">{formatEuro(detailedInterior?.price ?? 0)}€</span>
                   {' + '}
                   {locale === 'pt' ? 'Exterior Detalhada' : 'Detailed Exterior'}{' '}
-                  <span className="line-through">69,90€</span>
+                  <span className="line-through">{formatEuro(detailedExterior?.price ?? 0)}€</span>
                   {' = '}
                   <span className="line-through">{formatEuro(originalPrice)}€</span>
                   {'  →  '}

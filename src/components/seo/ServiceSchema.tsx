@@ -33,15 +33,10 @@ export default function ServiceSchema({
           name: BUSINESS.name,
         },
         areaServed: BUSINESS.areaServed.map((name) => ({ '@type': 'City', name })),
+        // No price: the site shows prices only in the booking wizard, and
+        // structured data must match what the page shows.
         offers: {
           '@type': 'Offer',
-          priceCurrency: 'EUR',
-          price: service.fromPrice,
-          priceSpecification: {
-            '@type': 'PriceSpecification',
-            minPrice: service.fromPrice,
-            priceCurrency: 'EUR',
-          },
           availability: 'https://schema.org/InStock',
           url: `${SITE_URL}/${locale}/booking`,
         },

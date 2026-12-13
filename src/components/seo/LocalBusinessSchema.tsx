@@ -65,14 +65,7 @@ export default function LocalBusinessSchema({ locale }: { locale: string }) {
       name: isPt ? 'Serviços de Detailing' : 'Detailing Services',
       itemListElement: SERVICE_OFFERS.map((service) => ({
         '@type': 'Offer',
-        priceCurrency: 'EUR',
-        price: service.price,
         availability: 'https://schema.org/InStock',
-        priceSpecification: {
-          '@type': 'PriceSpecification',
-          minPrice: service.price,
-          priceCurrency: 'EUR',
-        },
         itemOffered: {
           '@type': 'Service',
           // Same @id the service page emits, so the catalogue entry and the

@@ -85,7 +85,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Conseguem tirar a areia da praia toda do interior?',
-          a: 'Sim. A areia agarra-se aos tapetes, entra debaixo dos bancos e acumula nas calhas, onde uma aspiração de rotina não chega. Usamos aspiração profunda com bicos finos e extração por injeção, incluídas em qualquer serviço de interior a partir de 51,90€. Num carro muito usado na praia, conte com 40 minutos a 2 horas.',
+          a: 'Sim. A areia agarra-se aos tapetes, entra debaixo dos bancos e acumula nas calhas, onde uma aspiração de rotina não chega. Usamos aspiração profunda com bicos finos e extração por injeção, incluídas em qualquer serviço de interior. Num carro muito usado na praia, conte com 40 minutos a 2 horas.',
         },
         {
           q: 'Preciso de marcar com antecedência?',
@@ -129,7 +129,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Can you get all the beach sand out of the interior?',
-          a: 'Yes. Sand clings to the mats, works its way under the seats and collects in the seat rails, where a routine vacuum never reaches. We use deep vacuuming with narrow tools and injection extraction, both included in any interior service from €51.90. For a heavily used beach car, expect 40 minutes to 2 hours.',
+          a: 'Yes. Sand clings to the mats, works its way under the seats and collects in the seat rails, where a routine vacuum never reaches. We use deep vacuuming with narrow tools and injection extraction, both included in any interior service. For a heavily used beach car, expect 40 minutes to 2 hours.',
         },
         {
           q: 'Do I need to book in advance?',
@@ -270,7 +270,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Tratam interiores em couro?',
-          a: 'Sim. Limpamos, higienizamos e hidratamos o couro para evitar que seque e estale com o calor do Algarve — um problema comum em carros que ficam estacionados ao sol. A hidratação está incluída na Limpeza Interior Detalhada, de 103,90€, e existe como extra de 25€ nos restantes serviços.',
+          a: 'Sim. Limpamos, higienizamos e hidratamos o couro para evitar que seque e estale com o calor do Algarve — um problema comum em carros que ficam estacionados ao sol. A hidratação está incluída na Limpeza Interior Detalhada e existe como extra nos restantes serviços.',
         },
       ],
     },
@@ -313,7 +313,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Do you treat leather interiors?',
-          a: 'Yes. We clean, sanitise and condition leather to stop it drying out and cracking in the Algarve heat — a common problem in cars left parked in the sun. Conditioning is included in the Detailed Interior Clean at €103.90, and is a €25 add-on to the other services.',
+          a: 'Yes. We clean, sanitise and condition leather to stop it drying out and cracking in the Algarve heat — a common problem in cars left parked in the sun. Conditioning is included in the Detailed Interior Clean, and is an add-on to the other services.',
         },
       ],
     },
@@ -357,7 +357,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Vale a pena detalhar o carro antes de o devolver no aeroporto?',
-          a: 'Muitas vezes sim. As empresas de aluguer cobram taxas de limpeza quando o carro é entregue sujo, e essas taxas podem ultrapassar facilmente o preço de uma lavagem. A nossa Lavagem Exterior Express custa 51,90€ e demora 30 minutos; o interior expresso também fica em 51,90€. Estamos a cerca de 30 minutos do aeroporto.',
+          a: 'Muitas vezes sim. As empresas de aluguer cobram taxas de limpeza quando o carro é entregue sujo, e essas taxas podem ultrapassar facilmente o preço de uma lavagem. A nossa Lavagem Exterior Express demora 30 minutos e o interior expresso 40, e o preço exato aparece logo ao reservar. Estamos a cerca de 30 minutos do aeroporto.',
         },
         {
           q: 'Conseguem recuperar faróis muito amarelados?',
@@ -401,7 +401,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Is it worth detailing the car before returning it at the airport?',
-          a: 'Often yes. Rental companies charge cleaning fees when a car is returned dirty, and those fees can easily exceed the price of a wash. Our Express Exterior Wash is €51.90 and takes 30 minutes; the express interior is also €51.90. We are about 30 minutes from Faro airport.',
+          a: 'Often yes. Rental companies charge cleaning fees when a car is returned dirty, and those fees can easily exceed the price of a wash. Our Express Exterior Wash takes 30 minutes and the express interior 40, and the exact price shows as soon as you book. We are about 30 minutes from Faro airport.',
         },
         {
           q: 'Can you fix badly yellowed headlights?',

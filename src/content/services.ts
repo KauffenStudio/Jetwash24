@@ -14,10 +14,6 @@ import type { FaqItem } from './faq';
 
 export type ServiceContent = {
   slug: string;
-  /** From-price in EUR (city-car base) — the current "now" price. */
-  fromPrice: number;
-  /** Optional crossed-out "before" price to show a promotional discount. */
-  compareAtPrice?: number;
   durationLabelPt: string;
   durationLabelEn: string;
   pt: ServiceCopy;
@@ -47,7 +43,6 @@ type ServiceCopy = {
 export const SERVICES: ServiceContent[] = [
   {
     slug: 'interior-detailing',
-    fromPrice: 51.9,
     durationLabelPt: '40 min – 3 h',
     durationLabelEn: '40 min – 3 h',
     pt: {
@@ -127,7 +122,6 @@ export const SERVICES: ServiceContent[] = [
   },
   {
     slug: 'exterior-detailing',
-    fromPrice: 51.9,
     durationLabelPt: '30 min – 1 h 30',
     durationLabelEn: '30 min – 1 h 30',
     pt: {
@@ -207,10 +201,6 @@ export const SERVICES: ServiceContent[] = [
   },
   {
     slug: 'headlight-restoration',
-    // Raised 35 → 40 (Oct 2026) → 49 (Dec 2026). No struck-through price: this
-    // is an increase, and under Omnibus (DL 109-G/2021) the only valid
-    // reference would be the lowest price of the previous 30 days, below 49.
-    fromPrice: 49,
     durationLabelPt: '45 min – 1 h',
     durationLabelEn: '45 min – 1 h',
     pt: {
@@ -288,7 +278,6 @@ export const SERVICES: ServiceContent[] = [
   },
   {
     slug: 'complete-package',
-    fromPrice: 181.9,
     durationLabelPt: '≈ 3 h',
     durationLabelEn: '≈ 3 h',
     pt: {
@@ -320,7 +309,7 @@ export const SERVICES: ServiceContent[] = [
       faq: [
         {
           q: 'Vale mais a pena que reservar separado?',
-          a: 'Sim. A Limpeza Interior Detalhada custa 103,90€ e a Limpeza Exterior Detalhada 90,90€ — 194,80€ se as reservar em separado. O Pacote Completo faz as duas por 181,90€, numa única visita de cerca de 3 horas. Além da poupança, evita ter de trazer o carro duas vezes em dias diferentes.',
+          a: 'Sim. O Pacote Completo junta a Limpeza Interior Detalhada e a Limpeza Exterior Detalhada numa única visita de cerca de 3 horas, por menos do que custam as duas reservadas em separado — a diferença vê-se ao reservar. Além da poupança, evita ter de trazer o carro duas vezes em dias diferentes.',
         },
         {
           q: 'Quanto tempo fica o carro connosco?',
@@ -357,7 +346,7 @@ export const SERVICES: ServiceContent[] = [
       faq: [
         {
           q: 'Is it better value than booking separately?',
-          a: 'Yes. The Detailed Interior Clean is €103.90 and the Detailed Exterior Clean is €90.90 — €194.80 booked separately. The Complete Package does both for €181.90 in a single visit of about 3 hours. Beyond the saving, it spares you bringing the car in twice on different days.',
+          a: 'Yes. The Complete Package combines the Detailed Interior Clean and the Detailed Exterior Clean in a single visit of about 3 hours, for less than the two cost booked separately — you can see the difference when you book. Beyond the saving, it spares you bringing the car in twice on different days.',
         },
         {
           q: 'How long do you keep the car?',

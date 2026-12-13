@@ -3,10 +3,6 @@ import { SERVICES } from '@/content/services';
 import { LOCATIONS } from '@/content/locations';
 import { SORTED_ARTICLES } from '@/content/blog';
 
-/** This file is written in English, so prices use the English convention (€39.90). */
-const euro = (amount: number) =>
-  `€${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;
-
 /**
  * /llms.txt — a plain-text map of the site for AI assistants.
  *
@@ -36,7 +32,7 @@ function build(): string {
   );
   lines.push('');
   lines.push(
-    `Prices below are "from" prices for a city car. A vehicle-size surcharge applies (+€10 medium, +€20 SUV, +€30 large, +€50 supercar). Contact: ${BUSINESS.telephone} · ${BUSINESS.email}`
+    `Prices are shown during online booking: they depend on the service, the size of the car and any extras. Contact: ${BUSINESS.telephone} · ${BUSINESS.email}`
   );
   lines.push('');
 
@@ -44,7 +40,7 @@ function build(): string {
   lines.push('');
   for (const service of SERVICES) {
     lines.push(
-      `- [${service.en.name}](${SITE_URL}/en/services/${service.slug}): ${service.en.tagline} From ${euro(service.fromPrice)}, takes ${service.durationLabelEn}.`
+      `- [${service.en.name}](${SITE_URL}/en/services/${service.slug}): ${service.en.tagline} Takes ${service.durationLabelEn}.`
     );
   }
   lines.push('');

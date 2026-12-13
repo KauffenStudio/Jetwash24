@@ -4,7 +4,8 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getLocation, LOCATION_SLUGS, LOCATIONS } from '@/content/locations';
 import { SERVICES } from '@/content/services';
-import { formatEuro } from '@/lib/utils';
+import BeforeAfterThumb from '@/components/ui/BeforeAfterThumb';
+import { PAGE_CATEGORY, dealPhotos, getServicePhotos } from '@/lib/service-photos';
 import { getArticle } from '@/content/blog';
 import { BUSINESS, SITE_URL } from '@/lib/seo/business';
 import Reveal from '@/components/ui/Reveal';
@@ -48,7 +49,7 @@ export function generateMetadata({
   };
 }
 
-export default function LocationPage({
+export default async function LocationPage({
   params: { locale, location },
 }: {
   params: { locale: string; location: string };
@@ -60,6 +61,11 @@ export default function LocationPage({
   const copy = isPt ? loc.pt : loc.en;
   const article = getArticle(loc.relatedArticle);
   const otherAreas = LOCATIONS.filter((l) => l.slug !== location);
+  // No prices on the cards — they appear in the booking wizard.
+  const photos = dealPhotos(
+    await getServicePhotos(),
+    SERVICES.map((service) => ({ key: service.slug, category: PAGE_CATEGORY[service.slug] ?? 'INTERIOR' }))
+  );
   const url = `${SITE_URL}/${locale}/detailing/${location}`;
 
   return (
@@ -81,8 +87,6 @@ export default function LocationPage({
           areaServed: { '@type': 'City', name: copy.city },
           offers: {
             '@type': 'Offer',
-            priceCurrency: 'EUR',
-            price: 15,
             availability: 'https://schema.org/InStock',
             url: `${SITE_URL}/${locale}/booking`,
           },
@@ -197,23 +201,30 @@ export default function LocationPage({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {SERVICES.map((service, i) => {
               const s = isPt ? service.pt : service.en;
+              const photo = photos.get(service.slug);
               return (
                 <Reveal key={service.slug} delay={i * 60}>
                   <Link
                     href={`/${locale}/services/${service.slug}`}
                     className="group flex h-full flex-col rounded-2xl border border-surface-200 bg-white p-7 transition-colors duration-200 hover:border-black"
                   >
+                    {photo && (
+                      <BeforeAfterThumb
+                        beforeSrc={photo.beforeImageUrl}
+                        afterSrc={photo.afterImageUrl}
+                        alt={(isPt ? photo.descriptionPt : photo.descriptionEn) ?? s.name}
+                        locale={locale}
+                        sizes="(min-width: 768px) 260px, 45vw"
+                        className="mb-6"
+                      />
+                    )}
                     <div className="flex items-center justify-between mb-4">
                       <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-gold">{s.eyebrow}</span>
                       <span className="text-sm text-surface-400">{isPt ? service.durationLabelPt : service.durationLabelEn}</span>
                     </div>
                     <h3 className="text-2xl font-black text-black group-hover:text-gold transition-colors">{s.name}</h3>
                     <p className="mt-3 text-surface-600 leading-relaxed flex-1">{s.tagline}</p>
-                    <div className="mt-6 flex items-center justify-between border-t border-surface-100 pt-5">
-                      <p className="text-black">
-                        <span className="text-xs text-surface-400">{isPt ? 'desde' : 'from'}</span>{' '}
-                        <span className="text-2xl font-black">{formatEuro(service.fromPrice)}€</span>
-                      </p>
+                    <div className="mt-6 flex items-center justify-end border-t border-surface-100 pt-5">
                       <span className="inline-flex items-center gap-2 text-sm font-bold text-black group-hover:text-gold transition-colors">
                         {isPt ? 'Ver serviço' : 'View service'}
                         <svg className="transition-transform group-hover:translate-x-1" width="16" height="16" viewBox="0 0 16 16" fill="none">

@@ -6,10 +6,10 @@ import type { ServiceCategory } from '@/types';
  *
  * A photo belongs to a service through its "Serviço Realizado" field in
  * /admin → Galeria, which holds the service's Portuguese name. Photos then
- * illustrate every service of the same category — the express services show
- * the detailed work of their category until they get photos of their own —
- * and the Pacote Completo, which is the two detailed services together, shows
- * interior and exterior. Photos whose tag matches no active service (or that
+ * illustrate the service pages of their category, and the Pacote Completo,
+ * which is the two detailed services together, shows interior and exterior.
+ * On the home cards the express services show only photos of their own (see
+ * EXPRESS_SERVICE_IDS). Photos whose tag matches no active service (or that
  * have none) stay in the home gallery only.
  */
 
@@ -87,20 +87,45 @@ export function photosFor(
 }
 
 /**
- * One photo per card, dealt out in order so cards side by side don't show the
- * same one; a card only repeats a photo once its categories have run out.
+ * Express services show no borrowed photos: the gallery shows detailed work,
+ * and next to the detailed cards they only repeated it (owner's call,
+ * 13 Dec 2026). A photo tagged with an express service's own name still shows.
  */
+export const EXPRESS_SERVICE_IDS: readonly string[] = ['svc-express-interior', 'svc-hand-wash'];
+
+/**
+ * Hands out photos to the cards of one page, so cards side by side don't
+ * show the same one.
+ */
+export function photoDealer(photos: ServicePhoto[]) {
+  const used = new Set<string>();
+  const mark = (photo: ServicePhoto | undefined) => {
+    if (photo) used.add(photo.id);
+    return photo;
+  };
+  return {
+    /** Next unused photo for a service, its own first; repeats one only once the category has run out. */
+    next(category: ServiceCategory, serviceName?: string) {
+      const options = photosFor(photos, category, serviceName);
+      return mark(options.find((p) => !used.has(p.id)) ?? options[0]);
+    },
+    /** Next unused photo, or none — never a repeat. */
+    fresh(category: ServiceCategory, serviceName?: string) {
+      return mark(photosFor(photos, category, serviceName).find((p) => !used.has(p.id)));
+    },
+    /** A photo tagged with this exact service, or none — never one borrowed from its category. */
+    own(serviceName: string) {
+      const name = normalise(serviceName);
+      return mark(photos.find((p) => normalise(p.serviceName) === name && !used.has(p.id)));
+    },
+  };
+}
+
+/** One photo per card, in order — see photoDealer.next. */
 export function dealPhotos(
   photos: ServicePhoto[],
   cards: { key: string; category: ServiceCategory; serviceName?: string }[]
 ): Map<string, ServicePhoto | undefined> {
-  const used = new Set<string>();
-  return new Map(
-    cards.map((card) => {
-      const options = photosFor(photos, card.category, card.serviceName);
-      const photo = options.find((p) => !used.has(p.id)) ?? options[0];
-      if (photo) used.add(photo.id);
-      return [card.key, photo];
-    })
-  );
+  const deal = photoDealer(photos);
+  return new Map(cards.map((card) => [card.key, deal.next(card.category, card.serviceName)]));
 }

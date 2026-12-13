@@ -5,7 +5,12 @@ import { formatDurationLabel } from '@/lib/utils';
 import PromoTag from '@/components/ui/PromoTag';
 import BeforeAfterThumb from '@/components/ui/BeforeAfterThumb';
 import { SUMMER_BUNDLE_ID, showsPromoTag } from '@/lib/promo';
-import { dealPhotos, getServicePhotos, type ServicePhoto } from '@/lib/service-photos';
+import {
+  EXPRESS_SERVICE_IDS,
+  getServicePhotos,
+  photoDealer,
+  type ServicePhoto,
+} from '@/lib/service-photos';
 import type { ServiceCategory } from '@/types';
 
 async function getServices() {
@@ -32,18 +37,20 @@ export default async function ServicesSection() {
 
   // Prices are shown only in the booking wizard; each card shows real work
   // instead. The package card shows one interior and one exterior pair.
-  const dealt = dealPhotos(photos, [
-    ...[...interior, ...exterior, ...polishing].map((service) => ({
-      key: service.id,
-      category: service.category as ServiceCategory,
-      serviceName: service.namePt,
-    })),
-    { key: 'package:interior', category: 'INTERIOR' },
-    { key: 'package:exterior', category: 'EXTERIOR' },
-  ]);
-  const photoFor = (service: ServiceRow) => dealt.get(service.id);
+  const deal = photoDealer(photos);
+  const cardPhoto = new Map(
+    [...interior, ...exterior, ...polishing].map((service) => [
+      service.id,
+      EXPRESS_SERVICE_IDS.includes(service.id)
+        ? deal.own(service.namePt)
+        : deal.next(service.category as ServiceCategory, service.namePt),
+    ])
+  );
+  const photoFor = (service: ServiceRow) => cardPhoto.get(service.id);
+  // Two pairs nobody else on the section shows: one interior and one
+  // exterior when there are enough, otherwise any unused one.
   const packagePhotos = fullPackage
-    ? [dealt.get('package:interior'), dealt.get('package:exterior')].filter(
+    ? [deal.fresh('INTERIOR'), deal.fresh('EXTERIOR') ?? deal.fresh('FULL')].filter(
         (photo): photo is ServicePhoto => Boolean(photo)
       )
     : [];

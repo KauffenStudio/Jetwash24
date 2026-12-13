@@ -53,7 +53,8 @@ export async function POST(req: NextRequest) {
           include: bookingInclude,
         });
 
-        await sendBookingEmails(confirmed);
+        const locale = session.metadata?.locale === 'en' ? 'en' : 'pt';
+        await sendBookingEmails(confirmed, locale);
       }
     }
   }

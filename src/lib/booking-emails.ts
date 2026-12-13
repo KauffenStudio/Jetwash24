@@ -23,26 +23,32 @@ export type BookingWithDetails = {
 export async function sendBookingEmails(booking: BookingWithDetails): Promise<void> {
   const dateStr = formatDateShort(booking.date instanceof Date ? booking.date : new Date(booking.date));
 
-  try {
-    await resend.emails.send({
-      from: FROM_EMAIL,
-      to: booking.customer.email,
-      subject: `Reserva Confirmada — JetWash24 | ${dateStr} ${booking.startTime}`,
-      html: buildCustomerEmailHtml(booking, dateStr),
-    });
-  } catch (err) {
-    console.error('Customer email failed:', err);
-  }
+  await send('Customer', booking.id, {
+    from: FROM_EMAIL,
+    to: booking.customer.email,
+    subject: `Reserva Confirmada — JetWash24 | ${dateStr} ${booking.startTime}`,
+    html: buildCustomerEmailHtml(booking, dateStr),
+  });
 
+  await send('Admin', booking.id, {
+    from: FROM_EMAIL,
+    to: ADMIN_EMAIL,
+    subject: `Nova Reserva — ${booking.customer.name} | ${dateStr} ${booking.startTime}`,
+    html: buildAdminEmailHtml(booking, dateStr),
+  });
+}
+
+type EmailPayload = { from: string; to: string; subject: string; html: string };
+
+// Resend reports a rejected send (unverified domain, bad key, quota) through
+// the returned `error`, not by throwing — so both paths must be checked or
+// the failure is silent.
+async function send(label: string, bookingId: string, payload: EmailPayload): Promise<void> {
   try {
-    await resend.emails.send({
-      from: FROM_EMAIL,
-      to: ADMIN_EMAIL,
-      subject: `Nova Reserva — ${booking.customer.name} | ${dateStr} ${booking.startTime}`,
-      html: buildAdminEmailHtml(booking, dateStr),
-    });
+    const { error } = await resend.emails.send(payload);
+    if (error) console.error(`${label} email rejected by Resend (booking ${bookingId}):`, error);
   } catch (err) {
-    console.error('Admin email failed:', err);
+    console.error(`${label} email failed (booking ${bookingId}):`, err);
   }
 }
 

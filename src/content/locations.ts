@@ -85,7 +85,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Conseguem tirar a areia da praia toda do interior?',
-          a: 'Sim. A areia agarra-se aos tapetes, entra debaixo dos bancos e acumula nas calhas, onde uma aspiração de rotina não chega. Usamos aspiração profunda com bicos finos e extração por injeção, incluídas em qualquer serviço de interior a partir de 39,90€. Num carro muito usado na praia, conte com 40 minutos a 2 horas.',
+          a: 'Sim. A areia agarra-se aos tapetes, entra debaixo dos bancos e acumula nas calhas, onde uma aspiração de rotina não chega. Usamos aspiração profunda com bicos finos e extração por injeção, incluídas em qualquer serviço de interior a partir de 51,90€. Num carro muito usado na praia, conte com 40 minutos a 2 horas.',
         },
         {
           q: 'Preciso de marcar com antecedência?',
@@ -129,7 +129,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Can you get all the beach sand out of the interior?',
-          a: 'Yes. Sand clings to the mats, works its way under the seats and collects in the seat rails, where a routine vacuum never reaches. We use deep vacuuming with narrow tools and injection extraction, both included in any interior service from €39.90. For a heavily used beach car, expect 40 minutes to 2 hours.',
+          a: 'Yes. Sand clings to the mats, works its way under the seats and collects in the seat rails, where a routine vacuum never reaches. We use deep vacuuming with narrow tools and injection extraction, both included in any interior service from €51.90. For a heavily used beach car, expect 40 minutes to 2 hours.',
         },
         {
           q: 'Do I need to book in advance?',
@@ -153,7 +153,7 @@ export const LOCATIONS: LocationContent[] = [
         'Estamos na N125 em Guia, a 3 minutos do AlgarveShopping. Fácil de chegar e com estacionamento.',
       intro: [
         'A JetWash24 é o seu centro de detailing aqui em Guia. Trabalhamos a partir da N125, a três minutos do AlgarveShopping, o que torna fácil deixar o carro connosco enquanto faz as compras, vai ao cinema ou trata de recados.',
-        'Seja morador de Guia, das Ferreiras ou de Albufeira, fazemos limpeza profissional de interiores e exteriores, polimento e restauro de faróis — o tipo de trabalho que devolve ao carro o aspeto de novo e que uma lavagem de rotina nunca faz. Reserve online e escolha a hora que lhe dá jeito.',
+        'Seja morador de Guia, das Ferreiras ou de Albufeira, fazemos limpeza profissional de interiores e exteriores e restauro de faróis — o tipo de trabalho que devolve ao carro o aspeto de novo e que uma lavagem de rotina nunca faz. Reserve online e escolha a hora que lhe dá jeito.',
       ],
       reasons: [
         {
@@ -162,7 +162,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           title: 'O detailer de confiança da zona',
-          body: 'Moradores de Guia, Ferreiras e Albufeira confiam-nos os carros — interior, exterior e polimento feitos por profissionais.',
+          body: 'Moradores de Guia, Ferreiras e Albufeira confiam-nos os carros — interior, exterior e faróis tratados por profissionais.',
         },
         {
           title: 'Reserva online sem telefonemas',
@@ -180,7 +180,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Quanto tempo demora um serviço?',
-          a: 'Depende do que escolher: a Lavagem Exterior Express demora 30 minutos e a Limpeza Interior Expresso 40. Os serviços detalhados levam de 1h30 a 2 horas, o Pacote Completo cerca de 3 horas e o Polimento de Brilho 2h30 a 3 horas. A duração aparece sempre antes de confirmar a reserva.',
+          a: 'Depende do que escolher: a Lavagem Exterior Express demora 30 minutos e a Limpeza Interior Expresso 40. Os serviços detalhados levam de 1h30 a 2 horas e o Pacote Completo cerca de 3 horas. A duração aparece sempre antes de confirmar a reserva.',
         },
       ],
     },
@@ -196,7 +196,7 @@ export const LOCATIONS: LocationContent[] = [
         'We’re on the N125 in Guia, 3 minutes from AlgarveShopping. Easy to reach, with parking.',
       intro: [
         'JetWash24 is your detailing centre right here in Guia. We work from the N125, three minutes from AlgarveShopping, which makes it easy to drop your car with us while you shop, catch a film or run errands.',
-        'Whether you live in Guia, Ferreiras or Albufeira, we provide professional interior and exterior cleaning, polishing and headlight restoration — the kind of work that brings a car back to new and that a routine wash never does. Book online and pick a time that suits you.',
+        'Whether you live in Guia, Ferreiras or Albufeira, we provide professional interior and exterior cleaning and headlight restoration — the kind of work that brings a car back to new and that a routine wash never does. Book online and pick a time that suits you.',
       ],
       reasons: [
         {
@@ -205,7 +205,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           title: 'The area’s trusted detailer',
-          body: 'Locals from Guia, Ferreiras and Albufeira trust us with their cars — interior, exterior and polishing done by professionals.',
+          body: 'Locals from Guia, Ferreiras and Albufeira trust us with their cars — interior, exterior and headlights done by professionals.',
         },
         {
           title: 'Online booking, no phone calls',
@@ -223,7 +223,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'How long does a service take?',
-          a: 'It depends what you choose: the Express Exterior Wash takes 30 minutes and the Express Interior Refresh 40. Detailed services run 1h30 to 2 hours, the Complete Package around 3 hours, and the Gloss Polish 2h30 to 3 hours. The duration is always shown before you confirm the booking.',
+          a: 'It depends what you choose: the Express Exterior Wash takes 30 minutes and the Express Interior Refresh 40. Detailed services run 1h30 to 2 hours and the Complete Package around 3 hours. The duration is always shown before you confirm the booking.',
         },
       ],
     },
@@ -235,7 +235,7 @@ export const LOCATIONS: LocationContent[] = [
       city: 'Vilamoura',
       metaTitle: 'Car Detailing em Vilamoura — Detalhe Automóvel Premium',
       metaDescription:
-        'Detailing premium para Vilamoura: polimento, restauro de faróis e proteção. Cuidado ao detalhe para o seu carro. Reserve online na JetWash24.',
+        'Detailing premium para Vilamoura: interior, exterior, restauro de faróis e proteção. Cuidado ao detalhe para o seu carro. Reserve online na JetWash24.',
       eyebrow: 'Car Detailing · Vilamoura',
       h1: 'Car Detailing em Vilamoura',
       tagline: 'Cuidado premium ao detalhe — para o seu carro em Vilamoura.',
@@ -243,12 +243,12 @@ export const LOCATIONS: LocationContent[] = [
         'Estamos em Guia, a cerca de 12 minutos de Vilamoura pela N125 / A22. Fácil de combinar com a marina ou o golfe.',
       intro: [
         'Vilamoura é sinónimo de marina, golfe e carros que merecem ser cuidados ao detalhe. O sol intenso, o salitre vindo do mar e o pó fino das estradas tiram o brilho à pintura e amarelecem os faróis mais depressa do que se imagina — e num carro premium isso nota-se logo.',
-        'A JetWash24 oferece detailing de nível premium para a zona de Vilamoura a partir de Guia, a poucos minutos pela N125. Polimento a máquina, restauro de faróis, restauração de interiores em couro e proteção — o trabalho minucioso que mantém o seu carro a parecer (e a valer) o que deve. Reserve online a hora que lhe der jeito.',
+        'A JetWash24 oferece detailing de nível premium para a zona de Vilamoura a partir de Guia, a poucos minutos pela N125. Detailing exterior com descontaminação e proteção, restauro de faróis e tratamento de interiores em couro — o trabalho minucioso que mantém o seu carro a parecer (e a valer) o que deve. Reserve online a hora que lhe der jeito.',
       ],
       reasons: [
         {
           title: 'Acabamento premium',
-          body: 'Polimento da pintura, hidratação de couro e proteção UV — o nível de detalhe que um carro de gama alta exige.',
+          body: 'Descontaminação e proteção da pintura, hidratação de couro e proteção UV — o nível de detalhe que um carro de gama alta exige.',
         },
         {
           title: 'A minutos da marina',
@@ -256,13 +256,13 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           title: 'Protege o valor do carro',
-          body: 'Pintura polida e protegida e interior tratado preservam o aspeto e o valor de revenda do seu carro.',
+          body: 'Pintura limpa e protegida e interior tratado preservam o aspeto e o valor de revenda do seu carro.',
         },
       ],
       faq: [
         {
-          q: 'Fazem polimento para carros premium?',
-          a: 'Sim. O Polimento de Brilho começa em 149€ e demora entre 2h30 e 3 horas: avaliamos a pintura, descontaminamos com clay bar, polimos a máquina painel a painel e selamos o resultado. Devolve brilho e profundidade à cor e atenua marcas de lavagem — o cuidado que um carro de gama alta pede.',
+          q: 'Que serviço recomendam para um carro premium?',
+          a: 'O Pacote Completo: junta o interior detalhado (aspiração, extração de manchas, hidratação de couro) ao exterior detalhado (lavagem manual de dois baldes, descontaminação, jantes e proteção da pintura) e demora cerca de 3 horas. É o cuidado completo que um carro de gama alta pede, num só agendamento.',
         },
         {
           q: 'Servem a zona de Vilamoura?',
@@ -270,7 +270,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Tratam interiores em couro?',
-          a: 'Sim. Limpamos, higienizamos e hidratamos o couro para evitar que seque e estale com o calor do Algarve — um problema comum em carros que ficam estacionados ao sol. A hidratação está incluída na Limpeza Interior Detalhada, de 79,90€, e existe como extra de 15€ nos restantes serviços.',
+          a: 'Sim. Limpamos, higienizamos e hidratamos o couro para evitar que seque e estale com o calor do Algarve — um problema comum em carros que ficam estacionados ao sol. A hidratação está incluída na Limpeza Interior Detalhada, de 103,90€, e existe como extra de 25€ nos restantes serviços.',
         },
       ],
     },
@@ -278,7 +278,7 @@ export const LOCATIONS: LocationContent[] = [
       city: 'Vilamoura',
       metaTitle: 'Car Detailing in Vilamoura — Premium Auto Detailing',
       metaDescription:
-        'Premium detailing for Vilamoura: polishing, headlight restoration and protection. Meticulous care for your car. Book online with JetWash24.',
+        'Premium detailing for Vilamoura: interior, exterior, headlight restoration and protection. Meticulous care for your car. Book online with JetWash24.',
       eyebrow: 'Car Detailing · Vilamoura',
       h1: 'Car Detailing in Vilamoura',
       tagline: 'Premium, detail-obsessed care — for your car in Vilamoura.',
@@ -286,12 +286,12 @@ export const LOCATIONS: LocationContent[] = [
         'We’re in Guia, about 12 minutes from Vilamoura via the N125 / A22 — easy to pair with the marina or a round of golf.',
       intro: [
         'Vilamoura means marina, golf and cars that deserve proper care. Strong sun, sea salt and fine road dust dull the paint and yellow the headlights faster than you’d think — and on a premium car it shows immediately.',
-        'JetWash24 offers premium-level detailing for the Vilamoura area from our base in Guia, just minutes away on the N125. Machine polishing, headlight restoration, leather interior restoration and protection — the meticulous work that keeps your car looking (and worth) what it should. Book online at a time that suits you.',
+        'JetWash24 offers premium-level detailing for the Vilamoura area from our base in Guia, just minutes away on the N125. Exterior detailing with decontamination and protection, headlight restoration and leather interior care — the meticulous work that keeps your car looking (and worth) what it should. Book online at a time that suits you.',
       ],
       reasons: [
         {
           title: 'Premium finish',
-          body: 'Paint polishing, leather conditioning and UV protection — the level of detail a high-end car deserves.',
+          body: 'Paint decontamination and protection, leather conditioning and UV protection — the level of detail a high-end car deserves.',
         },
         {
           title: 'Minutes from the marina',
@@ -299,13 +299,13 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           title: 'Protects your car’s value',
-          body: 'Polished, protected paint and a cared-for interior preserve your car’s looks and resale value.',
+          body: 'Clean, protected paint and a cared-for interior preserve your car’s looks and resale value.',
         },
       ],
       faq: [
         {
-          q: 'Do you polish premium cars?',
-          a: 'Yes. The Gloss Polish starts at €149 and takes 2h30 to 3 hours: we assess the paint, decontaminate it with a clay bar, machine-polish panel by panel and seal the result. It brings gloss and depth back to the colour and softens wash marks — the care a high-end car calls for.',
+          q: 'Which service do you recommend for a premium car?',
+          a: 'The Complete Package: it combines the detailed interior (vacuuming, stain extraction, leather conditioning) with the detailed exterior (two-bucket hand wash, decontamination, wheels and paint protection) and takes about 3 hours. It is the full care a high-end car calls for, in a single booking.',
         },
         {
           q: 'Do you cover the Vilamoura area?',
@@ -313,7 +313,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Do you treat leather interiors?',
-          a: 'Yes. We clean, sanitise and condition leather to stop it drying out and cracking in the Algarve heat — a common problem in cars left parked in the sun. Conditioning is included in the Detailed Interior Clean at €79.90, and is a €15 add-on to the other services.',
+          a: 'Yes. We clean, sanitise and condition leather to stop it drying out and cracking in the Algarve heat — a common problem in cars left parked in the sun. Conditioning is included in the Detailed Interior Clean at €103.90, and is a €25 add-on to the other services.',
         },
       ],
     },
@@ -357,7 +357,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Vale a pena detalhar o carro antes de o devolver no aeroporto?',
-          a: 'Muitas vezes sim. As empresas de aluguer cobram taxas de limpeza quando o carro é entregue sujo, e essas taxas podem ultrapassar facilmente o preço de uma lavagem. A nossa Lavagem Exterior Express custa 39,90€ e demora 30 minutos; o interior expresso também fica em 39,90€. Estamos a cerca de 30 minutos do aeroporto.',
+          a: 'Muitas vezes sim. As empresas de aluguer cobram taxas de limpeza quando o carro é entregue sujo, e essas taxas podem ultrapassar facilmente o preço de uma lavagem. A nossa Lavagem Exterior Express custa 51,90€ e demora 30 minutos; o interior expresso também fica em 51,90€. Estamos a cerca de 30 minutos do aeroporto.',
         },
         {
           q: 'Conseguem recuperar faróis muito amarelados?',
@@ -401,7 +401,7 @@ export const LOCATIONS: LocationContent[] = [
         },
         {
           q: 'Is it worth detailing the car before returning it at the airport?',
-          a: 'Often yes. Rental companies charge cleaning fees when a car is returned dirty, and those fees can easily exceed the price of a wash. Our Express Exterior Wash is €39.90 and takes 30 minutes; the express interior is also €39.90. We are about 30 minutes from Faro airport.',
+          a: 'Often yes. Rental companies charge cleaning fees when a car is returned dirty, and those fees can easily exceed the price of a wash. Our Express Exterior Wash is €51.90 and takes 30 minutes; the express interior is also €51.90. We are about 30 minutes from Faro airport.',
         },
         {
           q: 'Can you fix badly yellowed headlights?',

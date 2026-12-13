@@ -22,8 +22,8 @@ export function generateMetadata({
       ? 'Serviços de Detailing em Guia, Albufeira'
       : 'Car Detailing Services in Guia, Albufeira',
     description: isPt
-      ? 'Detailing de interiores, lavagem exterior, polimento e restauro de faróis em Guia, Albufeira. Veja todos os serviços e reserve online.'
-      : 'Interior detailing, exterior wash, car polishing and headlight restoration in Guia, Albufeira. See all services and book online.',
+      ? 'Detailing de interiores, lavagem exterior e restauro de faróis em Guia, Albufeira. Veja todos os serviços e reserve online.'
+      : 'Interior detailing, exterior wash and headlight restoration in Guia, Albufeira. See all services and book online.',
     alternates: {
       canonical: `/${locale}/services`,
       languages: { 'pt-PT': '/pt/services', 'en-GB': '/en/services', 'x-default': '/pt/services' },

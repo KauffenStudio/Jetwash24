@@ -101,9 +101,10 @@ export async function POST(req: NextRequest) {
     locale,
   } = parsed.data;
 
-  // Verify the service exists
+  // Verify the service exists and is still offered (a stale wizard page could
+  // still submit a retired service).
   const service = await prisma.service.findUnique({ where: { id: serviceId } });
-  if (!service) {
+  if (!service || !service.isActive) {
     return NextResponse.json({ error: 'Service not found' }, { status: 404 });
   }
 

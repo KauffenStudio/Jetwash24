@@ -2,7 +2,7 @@
  * Long-form, indexable content for individual service pages.
  *
  * These pages exist to capture specific, high-intent searches
- * ("restauro de faróis Albufeira", "polimento carro Algarve")
+ * ("restauro de faróis Albufeira", "detailing carro Albufeira")
  * that the single-page home cannot rank for on its own. Each entry is the
  * single source for the page copy, its <Service> JSON-LD and its metadata.
  *
@@ -47,8 +47,7 @@ type ServiceCopy = {
 export const SERVICES: ServiceContent[] = [
   {
     slug: 'interior-detailing',
-    fromPrice: 39.9,
-    compareAtPrice: 50,
+    fromPrice: 51.9,
     durationLabelPt: '40 min – 3 h',
     durationLabelEn: '40 min – 3 h',
     pt: {
@@ -128,8 +127,7 @@ export const SERVICES: ServiceContent[] = [
   },
   {
     slug: 'exterior-detailing',
-    fromPrice: 39.9,
-    compareAtPrice: 50,
+    fromPrice: 51.9,
     durationLabelPt: '30 min – 1 h 30',
     durationLabelEn: '30 min – 1 h 30',
     pt: {
@@ -209,10 +207,10 @@ export const SERVICES: ServiceContent[] = [
   },
   {
     slug: 'headlight-restoration',
-    // Raised from 35 (Oct 2026). No struck-through price: this is an increase,
-    // and under Omnibus (DL 109-G/2021) the only valid reference would be the
-    // lowest price of the previous 30 days — 35, which is below 40.
-    fromPrice: 40,
+    // Raised 35 → 40 (Oct 2026) → 49 (Dec 2026). No struck-through price: this
+    // is an increase, and under Omnibus (DL 109-G/2021) the only valid
+    // reference would be the lowest price of the previous 30 days, below 49.
+    fromPrice: 49,
     durationLabelPt: '45 min – 1 h',
     durationLabelEn: '45 min – 1 h',
     pt: {
@@ -289,98 +287,8 @@ export const SERVICES: ServiceContent[] = [
     },
   },
   {
-    slug: 'gloss-polish',
-    fromPrice: 149,
-    compareAtPrice: 190,
-    durationLabelPt: '2 h 30 – 3 h',
-    durationLabelEn: '2 h 30 – 3 h',
-    pt: {
-      name: 'Polimento de Brilho',
-      eyebrow: 'Polimento',
-      metaTitle: 'Polimento de Carro em Guia, Albufeira',
-      metaDescription:
-        'Polimento a máquina numa fase em Guia, Albufeira. Devolve brilho e profundidade à pintura e atenua marcas de lavagem. Desde 149€. Reserve online.',
-      tagline: 'O polimento que devolve o brilho de stand à sua pintura, numa só fase.',
-      intro: [
-        'Ao fim de alguns anos ao sol e ao sal do Algarve, a pintura perde brilho e ganha um aspeto baço mesmo depois de lavada. O polimento de brilho corrige exatamente isso: uma fase de máquina que refina o verniz, reaviva a cor e faz a luz voltar a refletir como deve ser.',
-        'É o passo seguinte a uma lavagem detalhada: não remove riscos profundos, mas atenua marcas de lavagem ligeiras e devolve profundidade à cor, numa só sessão.',
-      ],
-      includes: [
-        'Lavagem segura e descontaminação',
-        'Tratamento com clay bar',
-        'Polimento a máquina numa fase',
-        'Atenua marcas de lavagem ligeiras',
-        'Selante de proteção',
-        'Brilho nos pneus',
-      ],
-      process: [
-        { title: 'Lavagem segura', body: 'Pré-lavagem com espuma e método dos dois baldes, para não introduzir riscos novos.' },
-        { title: 'Descontaminação', body: 'Clay bar remove partículas agarradas ao verniz que a lavagem não tira.' },
-        { title: 'Polimento numa fase', body: 'Polish de refinamento com máquina orbital, painel a painel, para brilho uniforme.' },
-        { title: 'Proteção', body: 'Selante que fixa o resultado, repele a água e facilita as próximas lavagens.' },
-      ],
-      idealFor: ['Pintura baça', 'Manutenção anual', 'Antes de vender', 'Carros bem tratados', 'Primeiro polimento'],
-      faq: [
-        {
-          q: 'O Polimento de Brilho remove riscos?',
-          a: 'Atenua marcas de lavagem ligeiras e micro-riscos superficiais, que são o que deixa a pintura baça. Riscos que se sentem com a unha atravessaram o verniz e nenhum polimento os remove. O Polimento de Brilho é para pintura sã que perdeu brilho: refina o verniz numa fase e devolve profundidade à cor.',
-        },
-        {
-          q: 'O polimento estraga o verniz?',
-          a: 'Não, quando é feito com critério. Um polimento numa fase remove uma camada mínima de verniz, muito menos do que um polimento de corte agressivo. Avaliamos sempre a pintura antes de começar e trabalhamos dentro de margens seguras — um carro pode ser polido várias vezes ao longo da vida sem problema.',
-        },
-        {
-          q: 'Quanto tempo dura o resultado?',
-          a: 'O brilho é permanente até a pintura voltar a marcar-se, porque a superfície foi mesmo refinada e não apenas preenchida com cera. O selante que aplicamos por cima protege durante vários meses. O que encurta o resultado são lavagens com escovas de rolo, que reintroduzem micro-riscos em poucas passagens.',
-        },
-      ],
-    },
-    en: {
-      name: 'Gloss Polish',
-      eyebrow: 'Polishing',
-      metaTitle: 'Car Polishing in Guia, Albufeira',
-      metaDescription:
-        'Single-stage machine polish in Guia, Albufeira. Brings back gloss and depth and softens wash marks. From €149. Book online.',
-      tagline: 'The polish that brings showroom gloss back to your paint, in a single stage.',
-      intro: [
-        'After a few years under the Algarve sun and salt, paint loses its gloss and looks dull even right after a wash. A gloss polish fixes exactly that: one machine stage that refines the clear coat, revives the colour and gets light reflecting properly again.',
-        'It is the step up from a detailed wash: it will not remove deep scratches, but it softens light wash marks and brings depth back to the colour, in a single session.',
-      ],
-      includes: [
-        'Safe wash and decontamination',
-        'Clay bar treatment',
-        'Single-stage machine polish',
-        'Softens light wash marks',
-        'Protective sealant',
-        'Tyre shine',
-      ],
-      process: [
-        { title: 'Safe wash', body: 'Foam pre-wash and the two-bucket method, so we never add fresh scratches.' },
-        { title: 'Decontamination', body: 'A clay bar lifts bonded particles the wash leaves behind.' },
-        { title: 'Single-stage polish', body: 'Refining polish on an orbital machine, panel by panel, for even gloss.' },
-        { title: 'Protection', body: 'A sealant locks in the result, beads water and makes future washes easier.' },
-      ],
-      idealFor: ['Dull paint', 'Yearly maintenance', 'Before selling', 'Well-kept cars', 'A first polish'],
-      faq: [
-        {
-          q: 'Does the Gloss Polish remove scratches?',
-          a: 'It softens light wash marks and shallow micro-scratches, which are what make paint look dull. Scratches you can feel with a fingernail have gone through the clear coat and no polish will remove them. The Gloss Polish is for sound paint that has lost its gloss: one stage that refines the clear coat and brings depth back.',
-        },
-        {
-          q: 'Does polishing damage the clear coat?',
-          a: 'Not when it is done sensibly. A single-stage polish removes a minimal amount of clear coat, far less than an aggressive cutting polish. We always assess the paint before starting and stay within safe margins — a car can be polished several times over its life without trouble.',
-        },
-        {
-          q: 'How long does the result last?',
-          a: 'The gloss lasts until the paint marks up again, because the surface was genuinely refined rather than filled with wax. The sealant we apply on top protects for several months. What cuts the result short is roller-brush car washes, which reintroduce micro-scratches within a few passes.',
-        },
-      ],
-    },
-  },
-  {
     slug: 'complete-package',
-    fromPrice: 139.9,
-    compareAtPrice: 150,
+    fromPrice: 181.9,
     durationLabelPt: '≈ 3 h',
     durationLabelEn: '≈ 3 h',
     pt: {
@@ -412,7 +320,7 @@ export const SERVICES: ServiceContent[] = [
       faq: [
         {
           q: 'Vale mais a pena que reservar separado?',
-          a: 'Sim. A Limpeza Interior Detalhada custa 79,90€ e a Limpeza Exterior Detalhada 69,90€ — 149,80€ se as reservar em separado. O Pacote Completo faz as duas por 139,90€, numa única visita de cerca de 3 horas. Além da poupança, evita ter de trazer o carro duas vezes em dias diferentes.',
+          a: 'Sim. A Limpeza Interior Detalhada custa 103,90€ e a Limpeza Exterior Detalhada 90,90€ — 194,80€ se as reservar em separado. O Pacote Completo faz as duas por 181,90€, numa única visita de cerca de 3 horas. Além da poupança, evita ter de trazer o carro duas vezes em dias diferentes.',
         },
         {
           q: 'Quanto tempo fica o carro connosco?',
@@ -449,7 +357,7 @@ export const SERVICES: ServiceContent[] = [
       faq: [
         {
           q: 'Is it better value than booking separately?',
-          a: 'Yes. The Detailed Interior Clean is €79.90 and the Detailed Exterior Clean is €69.90 — €149.80 booked separately. The Complete Package does both for €139.90 in a single visit of about 3 hours. Beyond the saving, it spares you bringing the car in twice on different days.',
+          a: 'Yes. The Detailed Interior Clean is €103.90 and the Detailed Exterior Clean is €90.90 — €194.80 booked separately. The Complete Package does both for €181.90 in a single visit of about 3 hours. Beyond the saving, it spares you bringing the car in twice on different days.',
         },
         {
           q: 'How long do you keep the car?',

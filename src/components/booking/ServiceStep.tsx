@@ -5,7 +5,13 @@ import { Service, VehicleSize } from '@/types';
 import { discountPercent, formatDurationLabel, getVehicleAdjustment, formatEuro } from '@/lib/utils';
 import DiscountBadge from '@/components/ui/DiscountBadge';
 import PromoTag from '@/components/ui/PromoTag';
-import { SUMMER_BUNDLE_ID, showsPromoTag, visibleCompareAt } from '@/lib/promo';
+import {
+  DETAILED_EXTERIOR_ID,
+  DETAILED_INTERIOR_ID,
+  SUMMER_BUNDLE_ID,
+  showsPromoTag,
+  visibleCompareAt,
+} from '@/lib/promo';
 
 interface ServiceStepProps {
   services: Service[];
@@ -39,7 +45,10 @@ export default function ServiceStep({
     (s) => s.category === 'FULL' && s.id !== SUMMER_BUNDLE_ID
   );
 
-  const originalPrice = 149.8; // Interior Detalhada 79,90€ + Exterior Detalhada 69,90€
+  // Same comparison as the home page: the two detailed services at live prices.
+  const originalPrice =
+    (services.find((s) => s.id === DETAILED_INTERIOR_ID)?.price ?? 0) +
+    (services.find((s) => s.id === DETAILED_EXTERIOR_ID)?.price ?? 0);
 
   return (
     <div className="animate-slide-up">
@@ -67,7 +76,7 @@ export default function ServiceStep({
         className="mt-8"
       />
 
-      {/* Polimento */}
+      {/* Faróis (POLISHING category) */}
       {polishing.length > 0 && (
         <ServiceGroup
           label={tServices('polishing')}

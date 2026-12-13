@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { GalleryImage } from '@/types';
 
@@ -19,6 +19,16 @@ export default function GalleryManager({ images, onDelete, onUpload }: GalleryMa
     servicePerformed: '',
   });
   const [beforeFile, setBeforeFile] = useState<File | null>(null);
+  // The site matches photos to services by name, so the tag is picked from the
+  // active services rather than typed — a typo would orphan the photo.
+  const [serviceNames, setServiceNames] = useState<string[]>([]);
+
+  useEffect(() => {
+    fetch('/api/services')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((services: { namePt: string }[]) => setServiceNames(services.map((s) => s.namePt)))
+      .catch(() => setServiceNames([]));
+  }, []);
   const [afterFile, setAfterFile] = useState<File | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -93,13 +103,19 @@ export default function GalleryManager({ images, onDelete, onUpload }: GalleryMa
 
             <div>
               <label className="block text-sm font-semibold mb-1.5">Serviço Realizado</label>
-              <input
-                type="text"
+              <select
                 value={form.servicePerformed}
                 onChange={(e) => setForm((f) => ({ ...f, servicePerformed: e.target.value }))}
-                placeholder="Ex: Restauração Interior Premium"
-                className="w-full px-3 py-2 border border-surface-300 rounded focus:outline-none focus:border-black text-sm"
-              />
+                className="w-full px-3 py-2 border border-surface-300 rounded focus:outline-none focus:border-black text-sm bg-white"
+              >
+                <option value="">Nenhum — só na galeria da página inicial</option>
+                {serviceNames.map((name) => (
+                  <option key={name} value={name}>{name}</option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-surface-500">
+                A foto aparece também no cartão e na página deste serviço (e dos serviços da mesma categoria).
+              </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

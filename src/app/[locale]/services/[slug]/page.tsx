@@ -3,10 +3,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getService, SERVICE_SLUGS } from '@/content/services';
-import { discountPercent, formatEuro } from '@/lib/utils';
-import DiscountBadge from '@/components/ui/DiscountBadge';
 import PromoTag from '@/components/ui/PromoTag';
-import { showsPromoTag, visibleCompareAt } from '@/lib/promo';
+import { showsPromoTag } from '@/lib/promo';
+import BeforeAfterSlider from '@/components/ui/BeforeAfterSlider';
+import { PAGE_CATEGORY, getServicePhotos, photosFor } from '@/lib/service-photos';
 import { SORTED_ARTICLES } from '@/content/blog';
 import { SITE_URL } from '@/lib/seo/business';
 import Reveal from '@/components/ui/Reveal';
@@ -51,7 +51,10 @@ export function generateMetadata({
   };
 }
 
-export default function ServicePage({
+/** How many before/after comparisons a service page shows. */
+const MAX_PHOTOS = 4;
+
+export default async function ServicePage({
   params: { locale, slug },
 }: {
   params: { locale: string; slug: string };
@@ -61,8 +64,10 @@ export default function ServicePage({
 
   const isPt = locale === 'pt';
   const copy = isPt ? service.pt : service.en;
-  const compareAt = visibleCompareAt(slug, service.compareAtPrice);
-  const heroDiscount = discountPercent(service.fromPrice, compareAt);
+  // No price on the page: it is worked out in the booking wizard, from the
+  // service, the car's size and any extras.
+  const category = PAGE_CATEGORY[slug];
+  const photos = category ? photosFor(await getServicePhotos(), category).slice(0, MAX_PHOTOS) : [];
   const related = SORTED_ARTICLES.filter((a) => a.relatedService === slug).slice(0, 2);
 
   return (
@@ -106,14 +111,10 @@ export default function ServicePage({
                   <path d="M2.5 7H11.5M8 3.5L11.5 7L8 10.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </Link>
-              <p className="text-white/70">
-                <span className="text-xs text-white/40">{isPt ? 'desde' : 'from'}</span>{' '}
-                {compareAt && compareAt > service.fromPrice && (
-                  <span className="text-xl font-semibold text-white/35 line-through">{formatEuro(compareAt)}€</span>
-                )}{' '}
-                <span className="text-3xl font-black text-white">{formatEuro(service.fromPrice)}€</span>{' '}
-                {heroDiscount !== null && <DiscountBadge percent={heroDiscount} variant="dark" className="align-middle" />}{' '}
-                <span className="text-sm text-white/40">· {isPt ? service.durationLabelPt : service.durationLabelEn}</span>
+              <p className="text-sm text-white/50">
+                {isPt ? service.durationLabelPt : service.durationLabelEn}
+                {' · '}
+                {isPt ? 'preço exato ao reservar' : 'exact price when you book'}
                 {showsPromoTag(slug) && (
                   <>
                     {' '}
@@ -150,6 +151,44 @@ export default function ServicePage({
           </Reveal>
         </div>
       </section>
+
+      {/* Before / after — real work from the gallery */}
+      {photos.length > 0 && (
+        <section className="bg-surface-50 py-20 sm:py-24">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6">
+            <Reveal className="mb-12 text-center">
+              <p className="text-gold text-xs font-semibold tracking-[0.3em] uppercase mb-3">
+                {isPt ? 'Antes / Depois' : 'Before / After'}
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-black text-black">
+                {isPt ? 'Resultados reais' : 'Real results'}
+              </h2>
+              <p className="mt-4 text-surface-600">
+                {isPt
+                  ? 'Carros de clientes, fotografados antes e depois. Arraste para comparar.'
+                  : 'Customers’ cars, photographed before and after. Drag to compare.'}
+              </p>
+            </Reveal>
+            <div className={`grid grid-cols-1 gap-8 ${photos.length > 1 ? 'md:grid-cols-2' : 'max-w-2xl mx-auto'}`}>
+              {photos.map((photo, i) => {
+                const desc = isPt ? photo.descriptionPt : photo.descriptionEn;
+                return (
+                  <Reveal key={photo.id} delay={i * 80} as="div">
+                    <BeforeAfterSlider
+                      beforeSrc={photo.beforeImageUrl}
+                      afterSrc={photo.afterImageUrl}
+                      beforeLabel={isPt ? 'Antes' : 'Before'}
+                      afterLabel={isPt ? 'Depois' : 'After'}
+                      alt={desc ?? copy.name}
+                    />
+                    {desc && <p className="mt-3 text-sm text-surface-600 leading-relaxed">{desc}</p>}
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Process */}
       <section className="bg-[#0A0A0A] py-20 sm:py-24">

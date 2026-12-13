@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SERVICES } from '@/content/services';
-import { discountPercent, formatEuro } from '@/lib/utils';
-import DiscountBadge from '@/components/ui/DiscountBadge';
 import PromoTag from '@/components/ui/PromoTag';
-import { showsPromoTag, visibleCompareAt } from '@/lib/promo';
+import { showsPromoTag } from '@/lib/promo';
+import BeforeAfterThumb from '@/components/ui/BeforeAfterThumb';
+import { PAGE_CATEGORY, dealPhotos, getServicePhotos } from '@/lib/service-photos';
 import { SITE_URL } from '@/lib/seo/business';
 import Reveal from '@/components/ui/Reveal';
 import TiltCard from '@/components/ui/TiltCard';
@@ -35,12 +35,18 @@ export function generateMetadata({
   };
 }
 
-export default function ServicesHubPage({
+export default async function ServicesHubPage({
   params: { locale },
 }: {
   params: { locale: string };
 }) {
   const isPt = locale === 'pt';
+  // No prices here — they appear in the booking wizard. Each card shows a real
+  // before/after from the gallery instead.
+  const photos = dealPhotos(
+    await getServicePhotos(),
+    SERVICES.map((service) => ({ key: service.slug, category: PAGE_CATEGORY[service.slug] ?? 'INTERIOR' }))
+  );
 
   return (
     <>
@@ -78,8 +84,7 @@ export default function ServicesHubPage({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {SERVICES.map((service, i) => {
               const copy = isPt ? service.pt : service.en;
-              const compareAt = visibleCompareAt(service.slug, service.compareAtPrice);
-              const discount = discountPercent(service.fromPrice, compareAt);
+              const photo = photos.get(service.slug);
               return (
                 <Reveal key={service.slug} delay={i * 70}>
                   <TiltCard className="h-full rounded-2xl">
@@ -87,12 +92,21 @@ export default function ServicesHubPage({
                       href={`/${locale}/services/${service.slug}`}
                       className="group flex h-full flex-col rounded-2xl border border-surface-200 bg-white p-7 transition-colors duration-200 hover:border-black"
                     >
+                      {photo && (
+                        <BeforeAfterThumb
+                          beforeSrc={photo.beforeImageUrl}
+                          afterSrc={photo.afterImageUrl}
+                          alt={(isPt ? photo.descriptionPt : photo.descriptionEn) ?? copy.name}
+                          locale={locale}
+                          sizes="(min-width: 768px) 260px, 45vw"
+                          className="mb-6"
+                        />
+                      )}
                       <div className="flex items-center justify-between mb-4">
                         <span className="flex items-center gap-2">
                           <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-gold">
                             {copy.eyebrow}
                           </span>
-                          {discount !== null && <DiscountBadge percent={discount} />}
                           {showsPromoTag(service.slug) && <PromoTag locale={locale} />}
                         </span>
                         <span className="text-sm text-surface-400">
@@ -103,16 +117,7 @@ export default function ServicesHubPage({
                         {copy.name}
                       </h2>
                       <p className="mt-3 text-surface-600 leading-relaxed flex-1">{copy.tagline}</p>
-                      <div className="mt-6 flex items-center justify-between border-t border-surface-100 pt-5">
-                        <p className="text-black">
-                          <span className="text-xs text-surface-400">{isPt ? 'desde' : 'from'}</span>{' '}
-                          {compareAt && compareAt > service.fromPrice && (
-                            <span className="text-base font-semibold text-surface-400 line-through mr-1.5">
-                              {formatEuro(compareAt)}€
-                            </span>
-                          )}
-                          <span className="text-2xl font-black">{formatEuro(service.fromPrice)}€</span>
-                        </p>
+                      <div className="mt-6 flex items-center justify-end border-t border-surface-100 pt-5">
                         <span className="inline-flex items-center gap-2 text-sm font-bold text-black group-hover:text-gold transition-colors">
                           {isPt ? 'Ver serviço' : 'View service'}
                           <svg className="transition-transform group-hover:translate-x-1" width="16" height="16" viewBox="0 0 16 16" fill="none">

@@ -44,7 +44,7 @@ export const HOME_FAQ: LocalizedFaq = {
     },
     {
       q: 'Removem areia da praia e pelos de animais?',
-      a: 'Sim. A areia é o problema mais comum no Algarve e sai com aspiração profunda, já incluída em qualquer serviço de interior a partir de 51,90€. Os pelos de animal exigem ferramentas próprias e trabalho manual que o aspirador não resolve sozinho, por isso são um extra de 20€.',
+      a: 'Sim. A areia é o problema mais comum no Algarve e sai com aspiração profunda, já incluída em qualquer serviço de interior. Os pelos de animal exigem ferramentas próprias e trabalho manual que o aspirador não resolve sozinho, por isso são um extra que pode juntar na reserva.',
     },
     {
       q: 'Que formas de pagamento aceitam?',
@@ -52,7 +52,7 @@ export const HOME_FAQ: LocalizedFaq = {
     },
     {
       q: 'O preço muda consoante o tamanho do carro?',
-      a: 'Sim. Os preços indicados são a base, para citadinos. Acresce 10€ para carros médios, 20€ para SUV, 30€ para carros grandes e comerciais, e 50€ para supercarros. O acréscimo reflete o tempo e a quantidade de produto que um carro maior exige. O valor final aparece antes de confirmar a reserva.',
+      a: 'Sim. Na reserva escolhe o tamanho do carro — citadino, médio, SUV, grande ou supercarro — e o preço ajusta-se: um carro maior exige mais tempo e mais produto. O valor final aparece antes de confirmar a reserva.',
     },
     {
       q: 'Os produtos são seguros para o meu carro?',
@@ -78,7 +78,7 @@ export const HOME_FAQ: LocalizedFaq = {
     },
     {
       q: 'Do you remove beach sand and pet hair?',
-      a: 'Yes. Sand is the most common problem in the Algarve and comes out with the deep vacuum already included in any interior service from €51.90. Pet hair needs dedicated tools and hand work that a vacuum alone will not solve, so it is a €20 add-on.',
+      a: 'Yes. Sand is the most common problem in the Algarve and comes out with the deep vacuum already included in any interior service. Pet hair needs dedicated tools and hand work that a vacuum alone will not solve, so it is an add-on you can pick when booking.',
     },
     {
       q: 'Which payment methods do you accept?',
@@ -86,7 +86,7 @@ export const HOME_FAQ: LocalizedFaq = {
     },
     {
       q: 'Does the price depend on car size?',
-      a: 'Yes. The listed prices are the base, for city cars. Add €10 for medium cars, €20 for SUVs, €30 for large and commercial vehicles, and €50 for supercars. The surcharge reflects the extra time and product a bigger car needs. The final price is shown before you confirm the booking.',
+      a: 'Yes. When booking you choose your car size — city car, medium, SUV, large or supercar — and the price adjusts: a bigger car takes more time and more product. The final price is shown before you confirm the booking.',
     },
     {
       q: 'Are the products safe for my car?',

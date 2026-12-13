@@ -1,5 +1,4 @@
 import { BUSINESS } from '@/lib/seo/business';
-import { VEHICLE_ADJUSTMENTS, formatEuro } from '@/lib/utils';
 import type { ServiceContent } from '@/content/services';
 
 /**
@@ -8,7 +7,7 @@ import type { ServiceContent } from '@/content/services';
  * Generative engines (AI Overviews, ChatGPT, Perplexity) cite passages they
  * can lift whole, without the surrounding page for context. This block is
  * built for exactly that: a one-sentence answer that names the service, the
- * price, the duration and the town, followed by a definition list of the
+ * duration and the town, followed by a definition list of the
  * facts a customer actually asks for. `<dl>` is used deliberately — term/
  * definition pairs survive extraction far better than prose.
  *
@@ -25,30 +24,18 @@ export default function ServiceQuickFacts({
   const isPt = locale === 'pt';
   const copy = isPt ? service.pt : service.en;
   const duration = isPt ? service.durationLabelPt : service.durationLabelEn;
-  const price = `${formatEuro(service.fromPrice)}€`;
-
-  const surcharge = [
-    `+${VEHICLE_ADJUSTMENTS.MEDIUM}€ ${isPt ? 'médio' : 'medium'}`,
-    `+${VEHICLE_ADJUSTMENTS.SUV}€ SUV`,
-    `+${VEHICLE_ADJUSTMENTS.LARGE}€ ${isPt ? 'grande' : 'large'}`,
-    `+${VEHICLE_ADJUSTMENTS.SUPERCAR}€ ${isPt ? 'supercarro' : 'supercar'}`,
-  ].join(' · ');
 
   const summary = isPt
-    ? `Em resumo: o serviço de ${copy.name} da JetWash24, em ${BUSINESS.address.addressLocality}, Albufeira, custa desde ${price} para um carro citadino e demora ${duration}. ${copy.tagline}`
-    : `In short: the ${copy.name} service at JetWash24 in ${BUSINESS.address.addressLocality}, Albufeira costs from ${price} for a city car and takes ${duration}. ${copy.tagline}`;
+    ? `Em resumo: o serviço de ${copy.name} da JetWash24, em ${BUSINESS.address.addressLocality}, Albufeira, demora ${duration} e o preço é calculado na reserva online. ${copy.tagline}`
+    : `In short: the ${copy.name} service at JetWash24 in ${BUSINESS.address.addressLocality}, Albufeira takes ${duration}, and the price is worked out when you book online. ${copy.tagline}`;
 
   const facts: { term: string; value: string }[] = [
+    { term: isPt ? 'Duração' : 'Duration', value: duration },
     {
       term: isPt ? 'Preço' : 'Price',
       value: isPt
-        ? `Desde ${price} (carro citadino)`
-        : `From ${price} (city car)`,
-    },
-    { term: isPt ? 'Duração' : 'Duration', value: duration },
-    {
-      term: isPt ? 'Acréscimo por tamanho' : 'Size surcharge',
-      value: surcharge,
+        ? 'Apresentado na reserva online, conforme o tamanho do carro e os extras escolhidos'
+        : 'Shown when you book online, based on the size of your car and any extras',
     },
     {
       term: isPt ? 'Onde' : 'Where',

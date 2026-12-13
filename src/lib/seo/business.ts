@@ -79,15 +79,12 @@ export const BUSINESS = {
 /**
  * Representative service catalog for `hasOfferCatalog`.
  *
- * Derived from the service content so the offer catalogue can never drift from
- * the prices actually published on the service pages — the previous hardcoded
- * copy had gone stale (it advertised a deactivated service and three outdated
- * prices). Prices are "from" (citadino) base prices; vehicle size adds a
- * surcharge, which `priceSpecification.minPrice` expresses.
+ * Derived from the service content so the catalogue can never drift from the
+ * service pages. It carries no prices: the site shows prices only in the
+ * booking wizard (Dec 2026), and structured data must match the page.
  */
 export const SERVICE_OFFERS = SERVICES.map((service) => ({
   slug: service.slug,
   namePt: service.pt.name,
   nameEn: service.en.name,
-  price: service.fromPrice,
 }));

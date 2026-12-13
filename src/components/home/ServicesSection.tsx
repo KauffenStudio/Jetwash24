@@ -1,16 +1,12 @@
 import Link from 'next/link';
 import { getTranslations, getLocale } from 'next-intl/server';
 import { prisma } from '@/lib/prisma';
-import { discountPercent, formatDurationLabel, formatEuro } from '@/lib/utils';
-import DiscountBadge from '@/components/ui/DiscountBadge';
+import { formatDurationLabel } from '@/lib/utils';
 import PromoTag from '@/components/ui/PromoTag';
-import {
-  DETAILED_EXTERIOR_ID,
-  DETAILED_INTERIOR_ID,
-  SUMMER_BUNDLE_ID,
-  showsPromoTag,
-  visibleCompareAt,
-} from '@/lib/promo';
+import BeforeAfterThumb from '@/components/ui/BeforeAfterThumb';
+import { SUMMER_BUNDLE_ID, showsPromoTag } from '@/lib/promo';
+import { dealPhotos, getServicePhotos, type ServicePhoto } from '@/lib/service-photos';
+import type { ServiceCategory } from '@/types';
 
 async function getServices() {
   return prisma.service.findMany({
@@ -22,25 +18,35 @@ async function getServices() {
 export default async function ServicesSection() {
   const t = await getTranslations('services');
   const locale = await getLocale();
-  const services = await getServices();
+  const [services, photos] = await Promise.all([getServices(), getServicePhotos()]);
 
   const interior = services.filter((s) => s.category === 'INTERIOR');
   const exterior = services.filter((s) => s.category === 'EXTERIOR');
   const polishing = services.filter((s) => s.category === 'POLISHING');
   // The retired summer bundle is also category FULL and sorts first, so a
-  // plain find() on the category would put its 29,90€ in the Pacote Completo
+  // plain find() on the category would put the bundle in the Pacote Completo
   // slot if it were ever reactivated. This slot means one specific service.
   const fullPackage = services.find(
     (s) => s.category === 'FULL' && s.id !== SUMMER_BUNDLE_ID
   );
 
-  // The package is compared against booking its two halves separately, at
-  // their live prices, so the saving follows any price change made in /admin.
-  const detailedInterior = services.find((s) => s.id === DETAILED_INTERIOR_ID);
-  const detailedExterior = services.find((s) => s.id === DETAILED_EXTERIOR_ID);
-  const originalPrice = (detailedInterior?.price ?? 0) + (detailedExterior?.price ?? 0);
-  const saving = fullPackage ? originalPrice - fullPackage.price : 0;
-  const packageDiscount = fullPackage ? discountPercent(fullPackage.price, originalPrice) : null;
+  // Prices are shown only in the booking wizard; each card shows real work
+  // instead. The package card shows one interior and one exterior pair.
+  const dealt = dealPhotos(photos, [
+    ...[...interior, ...exterior, ...polishing].map((service) => ({
+      key: service.id,
+      category: service.category as ServiceCategory,
+      serviceName: service.namePt,
+    })),
+    { key: 'package:interior', category: 'INTERIOR' },
+    { key: 'package:exterior', category: 'EXTERIOR' },
+  ]);
+  const photoFor = (service: ServiceRow) => dealt.get(service.id);
+  const packagePhotos = fullPackage
+    ? [dealt.get('package:interior'), dealt.get('package:exterior')].filter(
+        (photo): photo is ServicePhoto => Boolean(photo)
+      )
+    : [];
 
   return (
     <section id="services" className="py-24 bg-white">
@@ -63,7 +69,7 @@ export default async function ServicesSection() {
             </p>
             <div className="space-y-4">
               {interior.map((service) => (
-                <ServiceCard key={service.id} service={service} locale={locale} />
+                <ServiceCard key={service.id} service={service} locale={locale} photo={photoFor(service)} />
               ))}
             </div>
           </div>
@@ -77,7 +83,7 @@ export default async function ServicesSection() {
             </p>
             <div className="space-y-4">
               {exterior.map((service) => (
-                <ServiceCard key={service.id} service={service} locale={locale} />
+                <ServiceCard key={service.id} service={service} locale={locale} photo={photoFor(service)} />
               ))}
             </div>
           </div>
@@ -93,15 +99,17 @@ export default async function ServicesSection() {
             </p>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-4">
               {polishing.map((service) => (
-                <ServiceCard key={service.id} service={service} locale={locale} />
+                <ServiceCard key={service.id} service={service} locale={locale} photo={photoFor(service)} />
               ))}
             </div>
           </div>
         )}
 
-        {/* Vehicle size note */}
+        {/* Where the price is */}
         <p className="text-center text-surface-400 text-xs mb-12">
-          * {t('vehicleAdjustment')} (+10€ {locale === 'pt' ? 'Médio' : 'Medium'} / +20€ SUV / +30€ {locale === 'pt' ? 'Grande' : 'Large'} / +50€ {locale === 'pt' ? 'Supercarro' : 'Supercar'})
+          {locale === 'pt'
+            ? 'O preço depende do serviço e do tamanho do carro, e é apresentado ao fazer a reserva.'
+            : 'The price depends on the service and the size of your car, and is shown when you book.'}
         </p>
 
         {/* ── Pacote Completo — full-width featured card ─────────────────── */}
@@ -121,7 +129,7 @@ export default async function ServicesSection() {
 
             <div className="relative z-10 p-8 sm:p-10">
 
-              {/* ── Row 1: header — name left, price right ── */}
+              {/* ── Row 1: header — name left, before/after right ── */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8">
                 <div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-gold/15 border border-gold/30 rounded-full mb-3">
@@ -143,22 +151,22 @@ export default async function ServicesSection() {
                   </p>
                 </div>
 
-                {/* Price block */}
-                <div className="sm:text-right flex-shrink-0">
-                  <div className="flex sm:justify-end items-baseline gap-3 mb-2">
-                    <span className="text-white/35 line-through text-xl font-medium">{formatEuro(originalPrice)}€</span>
-                    <span className="text-5xl font-black text-white">{formatEuro(fullPackage.price)}€</span>
+                {/* Real work: one interior and one exterior transformation */}
+                {packagePhotos.length > 0 && (
+                  <div className="grid w-full flex-shrink-0 grid-cols-1 gap-3 sm:w-[300px] lg:w-[420px] lg:grid-cols-2">
+                    {packagePhotos.map((photo) => (
+                      <BeforeAfterThumb
+                        key={photo.id}
+                        beforeSrc={photo.beforeImageUrl}
+                        afterSrc={photo.afterImageUrl}
+                        alt={(locale === 'pt' ? photo.descriptionPt : photo.descriptionEn) ?? photo.serviceName}
+                        locale={locale}
+                        sizes="(min-width: 1024px) 105px, (min-width: 640px) 150px, 50vw"
+                        className="bg-white/10"
+                      />
+                    ))}
                   </div>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gold rounded-lg">
-                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
-                      <path d="M2 6L4.5 8.5L10 3" stroke="#0A0A0A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    <span className="text-black text-xs font-black tracking-wide">
-                      {locale === 'pt' ? `POUPA ${formatEuro(saving)}€` : `SAVE €${formatEuro(saving)}`}
-                      {packageDiscount !== null && ` · −${packageDiscount}%`}
-                    </span>
-                  </div>
-                </div>
+                )}
               </div>
 
               {/* ── Row 2: includes grid — full width ── */}
@@ -180,18 +188,12 @@ export default async function ServicesSection() {
                 </div>
               </div>
 
-              {/* ── Row 3: comparison + CTA ── */}
+              {/* ── Row 3: CTA ── */}
               <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <p className="text-white/30 text-xs">
-                  {locale === 'pt' ? 'Interior Detalhada' : 'Detailed Interior'}{' '}
-                  <span className="line-through">{formatEuro(detailedInterior?.price ?? 0)}€</span>
-                  {' + '}
-                  {locale === 'pt' ? 'Exterior Detalhada' : 'Detailed Exterior'}{' '}
-                  <span className="line-through">{formatEuro(detailedExterior?.price ?? 0)}€</span>
-                  {' = '}
-                  <span className="line-through">{formatEuro(originalPrice)}€</span>
-                  {'  →  '}
-                  <span className="text-gold font-bold not-line-through">{locale === 'pt' ? 'Com pacote: ' : 'With package: '}{formatEuro(fullPackage.price)}€</span>
+                <p className="text-white/40 text-xs">
+                  {locale === 'pt'
+                    ? 'Interior e exterior detalhados numa só visita — mais em conta do que reservar os dois em separado.'
+                    : 'Detailed interior and exterior in one visit — better value than booking the two separately.'}
                 </p>
                 <Link
                   href={`/${locale}/booking?serviceId=${fullPackage.id}`}
@@ -219,11 +221,17 @@ export default async function ServicesSection() {
 
 type ServiceRow = Awaited<ReturnType<typeof getServices>>[0];
 
-function ServiceCard({ service, locale }: { service: ServiceRow; locale: string }) {
+function ServiceCard({
+  service,
+  locale,
+  photo,
+}: {
+  service: ServiceRow;
+  locale: string;
+  photo?: ServicePhoto;
+}) {
   const name = locale === 'pt' ? service.namePt : service.nameEn;
   const includes = locale === 'pt' ? service.includesPt : service.includesEn;
-  const compareAt = visibleCompareAt(service.id, service.compareAtPrice);
-  const discount = discountPercent(service.price, compareAt);
   const onPromo = showsPromoTag(service.id);
 
   return (
@@ -231,26 +239,24 @@ function ServiceCard({ service, locale }: { service: ServiceRow; locale: string 
       href={`/${locale}/booking?serviceId=${service.id}`}
       className="group block border border-surface-100 rounded-xl p-5 hover:border-black hover:shadow-md transition-all duration-200 cursor-pointer"
     >
+      {photo && (
+        <BeforeAfterThumb
+          beforeSrc={photo.beforeImageUrl}
+          afterSrc={photo.afterImageUrl}
+          alt={(locale === 'pt' ? photo.descriptionPt : photo.descriptionEn) ?? name}
+          locale={locale}
+          className="mb-4"
+        />
+      )}
       <div className="flex items-start justify-between mb-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h3 className="font-bold text-black text-base group-hover:text-gold transition-colors">{name}</h3>
-            {discount !== null && <DiscountBadge percent={discount} />}
-          </div>
+          <h3 className="font-bold text-black text-base group-hover:text-gold transition-colors">{name}</h3>
           {onPromo && <PromoTag locale={locale} className="mt-1.5" />}
           <p className="text-surface-400 text-xs mt-0.5">{formatDurationLabel(service.duration, locale)}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <p className="flex items-baseline gap-1.5">
-            {compareAt && compareAt > service.price && (
-              <span className="text-sm font-semibold text-surface-400 line-through">{formatEuro(compareAt)}€</span>
-            )}
-            <span className="text-2xl font-black text-black">{formatEuro(service.price)}€</span>
-          </p>
-          <svg className="opacity-0 group-hover:opacity-100 transition-opacity text-gold" width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </div>
+        <svg className="mt-1 opacity-0 group-hover:opacity-100 transition-opacity text-gold flex-shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
       </div>
       <ul className="space-y-1">
         {includes.map((item, i) => (

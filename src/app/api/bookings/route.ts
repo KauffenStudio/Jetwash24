@@ -198,7 +198,7 @@ export async function POST(req: NextRequest) {
 
   // ── No Stripe: confirm immediately and email (legacy / fallback flow) ──
   if (!takeDeposit) {
-    await sendBookingEmails(booking);
+    await sendBookingEmails(booking, locale);
     return NextResponse.json(
       { bookingId: booking.id, totalPrice: calculatedPrice, depositAmount, remainingAmount },
       { status: 201 },
@@ -224,7 +224,9 @@ export async function POST(req: NextRequest) {
           },
         },
       ],
-      metadata: { bookingId: booking.id },
+      // locale travels with the session so the webhook can email the customer
+      // in the language they booked in.
+      metadata: { bookingId: booking.id, locale },
       success_url: `${BASE_URL}/${locale}/booking/success?booking_id=${booking.id}`,
       cancel_url: `${BASE_URL}/${locale}/booking/cancel`,
       expires_at: Math.floor(Date.now() / 1000) + HOLD_MINUTES * 60,

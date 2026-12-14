@@ -266,10 +266,17 @@
     "tooltip": "Falar connosco no WhatsApp"
   },
   "promo": {
-    "eyebrow": "Promoção de Natal",
-    "title": "Até 31 de dezembro: interior ou exterior por 39,90€",
-    "subtitle": "Escolha o Interior Expresso ou a Lavagem Exterior Express — cada um por 39,90€ em vez de 50€. Ou ofereça os dois ao seu carro antes das festas.",
-    "save": "Poupa {amount}€ em cada serviço.",
+    "eyebrow": "Oferta de fim de ano",
+    "title": "em todos os serviços",
+    "subtitle": "Em reservas feitas até 31 de dezembro. Copie o código e cole-o no último passo da reserva.",
+    "codeLabel": "O seu código",
+    "copy": "Copiar código",
+    "copied": "Copiado! Agora é só colar na reserva",
+    "steps": [
+      "Copie o código",
+      "Escolha o serviço, o dia e a hora",
+      "Cole o código no último passo — o desconto aparece logo no total"
+    ],
     "countdown": {
       "label": "Termina em",
       "days": "dias",
@@ -277,26 +284,13 @@
       "minutes": "min",
       "seconds": "seg"
     },
-    "interiorTitle": "Interior Expresso",
-    "interiorIncludes": [
-      "Aspiração interior",
-      "Tablier e plásticos das portas",
-      "Vidros interiores e neutralizador de odores"
-    ],
-    "ctaInterior": "Reservar interior",
-    "exteriorTitle": "Lavagem Exterior Express",
-    "exteriorIncludes": [
-      "Lavagem manual — sem escovas de rolo",
-      "Jantes limpas e brilho nos pneus",
-      "Secagem com microfibra"
-    ],
-    "ctaExterior": "Reservar exterior",
-    "whatsapp": "Prefiro falar no WhatsApp",
-    "whatsappMessage": "Olá! Quero a promoção de Natal: 39,90€ no interior expresso / lavagem exterior express.",
-    "finePrint": "Preço por serviço para carro pequeno; +10€ médio, +20€ SUV, +30€ veículo grande, +50€ supercarro. Válido em reservas feitas até 31 de dezembro de 2026, sujeito a disponibilidade.",
+    "cta": "Copiar código e reservar",
+    "ctaOnBooking": "Copiar código e continuar",
+    "finePrint": "20% sobre o total da reserva (serviço, tamanho do veículo e extras). Válido em reservas feitas até 31 de dezembro de 2026, sujeito a disponibilidade. O sinal de 5€ mantém-se e é descontado do total.",
     "dismiss": "Agora não, obrigado",
     "aria": {
-      "close": "Fechar promoção"
+      "close": "Fechar oferta",
+      "open": "Ver o código de desconto de 20%"
     }
   }
 }

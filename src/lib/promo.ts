@@ -58,8 +58,6 @@ export const PROMO = {
   storageKey: 'jw24:promo:christmas-2026:dismissed',
 } as const;
 
-/** Amount saved on each promoted service. */
-export const PROMO_SAVING = PROMO.compareAtPrice - PROMO.price;
 
 /**
  * Whether the campaign is still running.
@@ -99,11 +97,6 @@ export function visibleCompareAt(
   if (!compareAtPrice) return null;
   if (isPromoKey(key) && !isPromoLive(now)) return null;
   return compareAtPrice;
-}
-
-/** Milliseconds left, floored at 0 so a finished campaign never goes negative. */
-export function promoTimeLeft(now: Date = new Date()): number {
-  return Math.max(0, PROMO.endsAt.getTime() - now.getTime());
 }
 
 /** Splits the remaining milliseconds into the countdown's four cells. */

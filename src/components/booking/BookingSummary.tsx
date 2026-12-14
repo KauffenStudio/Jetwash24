@@ -101,6 +101,13 @@ export default function BookingSummary({ state }: BookingSummaryProps) {
             </div>
           )}
 
+          {state.couponCode && state.discount > 0 && (
+            <div className="flex justify-between text-sm font-semibold text-green-700">
+              <span>{locale === 'pt' ? `Desconto ${state.couponCode}` : `${state.couponCode} discount`}</span>
+              <span>−{formatPrice(state.discount)}</span>
+            </div>
+          )}
+
           <div className="flex justify-between font-bold text-black text-lg pt-2 border-t border-surface-200">
             <span>{t('total')}</span>
             <span className="text-gold">{formatPrice(state.totalPrice)}</span>

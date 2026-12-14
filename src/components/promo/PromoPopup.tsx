@@ -1,26 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import DiscountBadge from '@/components/ui/DiscountBadge';
-import { discountPercent, formatEuro } from '@/lib/utils';
-import {
-  PROMO,
-  PROMO_SAVING,
-  isPromoLive,
-  promoTimeLeft,
-  splitCountdown,
-} from '@/lib/promo';
-
-const WHATSAPP_NUMBER = '351928380478';
+import { splitCountdown } from '@/lib/promo';
+import { COUPON, couponTimeLeft, isCouponLive } from '@/lib/coupon';
 
 /**
- * Routes where the popup stays shut. Interrupting someone mid-booking costs a
- * conversion instead of winning one, and staff tools are not a sales surface.
+ * Routes where the popup never opens on its own. Interrupting someone
+ * mid-booking costs a conversion instead of winning one, and staff tools are
+ * not a sales surface. The small reopen pill still shows on /booking, where
+ * the code is actually needed.
  */
 const MUTED_PATHS = ['/booking', '/admin', '/worker'];
+const STAFF_PATHS = ['/admin', '/worker'];
 
 /** Idle delay before the popup opens on its own, in ms. */
 const OPEN_AFTER_MS = 7000;
@@ -34,39 +27,62 @@ declare global {
   }
 }
 
+/** Copy text, falling back to a hidden textarea where the Clipboard API is unavailable. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
+  }
+}
+
 /**
- * Christmas campaign popup: Interior Expresso or Lavagem Exterior Express for
- * 39,90€ each (antes 50€) until 31 December.
+ * Year-end coupon popup: 20 % off with the code NATAL20 until 31 December.
+ * The customer copies the code here and pastes it in the last booking step.
  *
  * Opens once per visitor on whichever comes first — a short dwell, a scroll
  * past the fold, or the mouse leaving for the tab bar — then remembers the
- * dismissal in localStorage so it never nags. It disarms itself the moment the
- * campaign ends (see lib/promo), so nothing has to be removed by hand.
+ * dismissal. A small "−20%" pill stays in the corner to bring it back, so a
+ * visitor who closed it can still find the code. Everything disarms itself
+ * when the offer ends (see lib/coupon).
  */
 export default function PromoPopup() {
   const t = useTranslations('promo');
   const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
 
+  const [live, setLive] = useState(false);
   const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [msLeft, setMsLeft] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<Element | null>(null);
 
-  const percent = discountPercent(PROMO.price, PROMO.compareAtPrice);
-  const interiorIncludes = t.raw('interiorIncludes') as string[];
-  const exteriorIncludes = t.raw('exteriorIncludes') as string[];
-  // formatEuro() is pt-PT (comma decimal, trailing €); English prices read
-  // "€29.90", so the separator and the symbol's side both follow the locale.
-  const isPt = locale === 'pt';
-  const euro = (amount: number) =>
-    isPt ? formatEuro(amount) : amount.toFixed(2).replace(/\.00$/, '');
-  const savingLabel = euro(PROMO_SAVING);
+  const onStaffPage = STAFF_PATHS.some((p) => pathname.startsWith(`/${locale}${p}`));
+  const onBookingPage = pathname.startsWith(`/${locale}/booking`);
+
+  const show = useCallback((source: string) => {
+    openerRef.current = document.activeElement;
+    setCopied(false);
+    setOpen(true);
+    window.gtag?.('event', 'promo_view', { promo_id: COUPON.analyticsId, source });
+  }, []);
 
   const close = useCallback(() => {
     setOpen(false);
     try {
-      window.localStorage.setItem(PROMO.storageKey, '1');
+      window.localStorage.setItem(COUPON.storageKey, '1');
     } catch {
       // Private browsing can refuse writes — a popup that reappears next
       // session is a far smaller problem than one that throws on close.
@@ -74,9 +90,21 @@ export default function PromoPopup() {
     if (openerRef.current instanceof HTMLElement) openerRef.current.focus();
   }, []);
 
+  const copy = useCallback(async () => {
+    const ok = await copyText(COUPON.code);
+    setCopied(ok);
+    window.gtag?.('event', 'coupon_copy', { promo_id: COUPON.analyticsId });
+    return ok;
+  }, []);
+
+  // Decided on the client: the server may render ahead of the visitor's clock.
+  useEffect(() => {
+    setLive(isCouponLive());
+  }, []);
+
   // ── Arm the triggers ────────────────────────────────────────────────────
   useEffect(() => {
-    if (!isPromoLive()) return;
+    if (!isCouponLive()) return;
     if (MUTED_PATHS.some((p) => pathname.startsWith(`/${locale}${p}`))) return;
 
     // ?promo=1 reopens it after a dismissal — for checking the live page, and
@@ -84,7 +112,7 @@ export default function PromoPopup() {
     const forced = new URLSearchParams(window.location.search).get('promo') === '1';
 
     try {
-      if (!forced && window.localStorage.getItem(PROMO.storageKey)) return;
+      if (!forced && window.localStorage.getItem(COUPON.storageKey)) return;
     } catch {
       // Storage unavailable: fall through and show it.
     }
@@ -93,13 +121,7 @@ export default function PromoPopup() {
     const fire = () => {
       if (done) return;
       done = true;
-      openerRef.current = document.activeElement;
-      setOpen(true);
-      window.gtag?.('event', 'promo_view', {
-        promo_id: PROMO.analyticsId,
-        value: PROMO.price,
-        currency: 'EUR',
-      });
+      show('auto');
       cleanup();
     };
 
@@ -126,15 +148,18 @@ export default function PromoPopup() {
       document.removeEventListener('mouseout', onMouseOut);
     }
     return cleanup;
-  }, [locale, pathname]);
+  }, [locale, pathname, show]);
 
   // ── Countdown, only while visible ───────────────────────────────────────
   useEffect(() => {
     if (!open) return;
     const tick = () => {
-      const left = promoTimeLeft();
+      const left = couponTimeLeft();
       setMsLeft(left);
-      if (left === 0) setOpen(false);
+      if (left === 0) {
+        setOpen(false);
+        setLive(false);
+      }
     };
     tick();
     const id = window.setInterval(tick, 1000);
@@ -179,7 +204,22 @@ export default function PromoPopup() {
     };
   }, [open, close]);
 
-  if (!open || msLeft === null) return null;
+  if (!live || onStaffPage) return null;
+
+  // ── Reopen pill ─────────────────────────────────────────────────────────
+  if (!open || msLeft === null) {
+    return (
+      <button
+        type="button"
+        onClick={() => show('pill')}
+        aria-label={t('aria.open')}
+        className="fixed bottom-6 left-4 z-40 flex items-center gap-2 rounded-full border border-gold/40 bg-[#0A0A0A] py-2 pl-2 pr-4 text-sm font-bold text-white shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:scale-[1.04] motion-reduce:hover:scale-100 sm:left-6"
+      >
+        <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-black text-black">−{COUPON.percent}%</span>
+        <span className="tracking-wider">{COUPON.code}</span>
+      </button>
+    );
+  }
 
   const { days, hours, minutes, seconds } = splitCountdown(msLeft);
   const cells = [
@@ -188,31 +228,14 @@ export default function PromoPopup() {
     { value: minutes, label: t('countdown.minutes') },
     { value: seconds, label: t('countdown.seconds') },
   ];
+  const steps = t.raw('steps') as string[];
 
-  const onBook = (serviceId?: string) => {
-    window.gtag?.('event', 'promo_click', {
-      promo_id: PROMO.analyticsId,
-      service_id: serviceId ?? 'whatsapp',
-      value: PROMO.price,
-      currency: 'EUR',
-    });
+  const copyAndBook = async () => {
+    await copy();
+    window.gtag?.('event', 'promo_click', { promo_id: COUPON.analyticsId });
     close();
+    if (!onBookingPage) router.push(`/${locale}/booking`);
   };
-
-  const groups = [
-    {
-      serviceId: PROMO.interiorServiceId,
-      title: t('interiorTitle'),
-      cta: t('ctaInterior'),
-      items: interiorIncludes,
-    },
-    {
-      serviceId: PROMO.exteriorServiceId,
-      title: t('exteriorTitle'),
-      cta: t('ctaExterior'),
-      items: exteriorIncludes,
-    },
-  ];
 
   return (
     <div
@@ -234,9 +257,9 @@ export default function PromoPopup() {
         aria-modal="true"
         aria-labelledby="promo-title"
         tabIndex={-1}
-        className="relative w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-lg border border-gold/30 bg-[#0A0A0A] shadow-[0_24px_80px_rgba(0,0,0,0.7)] animate-slide-up motion-reduce:animate-none focus:outline-none"
+        className="relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-lg border border-gold/30 bg-[#0A0A0A] shadow-[0_24px_80px_rgba(0,0,0,0.7)] animate-slide-up motion-reduce:animate-none focus:outline-none"
       >
-        {/* Gold glow behind the price, echoing the hero treatment */}
+        {/* Gold glow behind the headline, echoing the hero treatment */}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-64 opacity-70"
           style={{
@@ -275,27 +298,52 @@ export default function PromoPopup() {
 
           <h2
             id="promo-title"
-            className="text-2xl font-black leading-[1.05] tracking-tight text-white sm:text-3xl"
+            className="text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-4xl"
           >
-            {t('title')}
+            <span className="text-gold">−{COUPON.percent}%</span> {t('title')}
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-white/55">{t('subtitle')}</p>
 
-          {/* Price */}
-          <div className="mt-5 flex flex-wrap items-end gap-x-4 gap-y-2">
-            <span className="text-5xl font-black tracking-tight text-gold tabular-nums sm:text-6xl">
-              {!isPt && <span className="mr-1 text-2xl align-top sm:text-3xl">€</span>}
-              {euro(PROMO.price)}
-              {isPt && <span className="ml-1 text-2xl align-top sm:text-3xl">€</span>}
-            </span>
-            <span className="pb-2 text-lg text-white/35 line-through tabular-nums">
-              {isPt ? `${euro(PROMO.compareAtPrice)}€` : `€${euro(PROMO.compareAtPrice)}`}
-            </span>
-            {percent !== null && <DiscountBadge percent={percent} variant="dark" className="mb-3" />}
+          {/* The code */}
+          <div className="mt-6 rounded-lg border-2 border-dashed border-gold/60 bg-gold/[0.06] p-4">
+            <p className="text-center text-[10px] font-semibold uppercase tracking-[0.25em] text-white/45">
+              {t('codeLabel')}
+            </p>
+            <p className="mt-1.5 select-all text-center font-mono text-3xl font-black tracking-[0.2em] text-white sm:text-4xl">
+              {COUPON.code}
+            </p>
+            <button
+              type="button"
+              onClick={copy}
+              className={`mt-3 flex w-full items-center justify-center gap-2 rounded px-4 py-2.5 text-sm font-bold transition-colors ${
+                copied ? 'bg-green-600 text-white' : 'bg-white text-black hover:bg-white/90'
+              }`}
+            >
+              {copied ? (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              )}
+              <span aria-live="polite">{copied ? t('copied') : t('copy')}</span>
+            </button>
           </div>
-          <p className="mt-2 text-sm font-semibold text-white/70">
-            {t('save', { amount: savingLabel })}
-          </p>
+
+          {/* How it works */}
+          <ol className="mt-5 grid gap-2">
+            {steps.map((step, i) => (
+              <li key={step} className="flex items-start gap-3 text-[13px] leading-snug text-white/70">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold/15 text-[11px] font-bold text-gold">
+                  {i + 1}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
 
           {/* Countdown */}
           <div className="mt-5 rounded border border-white/10 bg-white/[0.03] p-3.5">
@@ -316,58 +364,16 @@ export default function PromoPopup() {
             </div>
           </div>
 
-          {/* The two services on offer, each with its own way in */}
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {groups.map((group) => (
-              <div
-                key={group.serviceId}
-                className="flex flex-col rounded border border-white/10 bg-white/[0.03] p-4"
-              >
-                <p className="text-sm font-bold text-white">{group.title}</p>
-                <ul className="mt-2.5 grid flex-1 gap-1.5">
-                  {group.items.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-[13px] leading-snug text-white/70">
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="#C9A84C"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="mt-0.5 shrink-0"
-                        aria-hidden="true"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={`/${locale}/booking?serviceId=${group.serviceId}`}
-                  onClick={() => onBook(group.serviceId)}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded bg-gold px-4 py-3 text-sm font-bold tracking-wide text-black transition-all duration-200 hover:bg-gold-light hover:scale-[1.02] motion-reduce:hover:scale-100"
-                >
-                  {group.cta}
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
-                </Link>
-              </div>
-            ))}
-          </div>
-
-          <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t('whatsappMessage'))}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => onBook()}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded border border-white/15 px-6 py-3 text-sm font-semibold text-white/80 hover:border-white/30 hover:text-white"
+          <button
+            type="button"
+            onClick={copyAndBook}
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded bg-gold px-4 py-3.5 text-sm font-bold tracking-wide text-black transition-all duration-200 hover:bg-gold-light hover:scale-[1.02] motion-reduce:hover:scale-100"
           >
-            {t('whatsapp')}
-          </a>
+            {onBookingPage ? t('ctaOnBooking') : t('cta')}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
 
           <p className="mt-5 text-center text-[11px] leading-relaxed text-white/35">
             {t('finePrint')}

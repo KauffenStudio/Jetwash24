@@ -56,6 +56,8 @@ model Booking {
   totalDuration     Int
   totalPrice        Float
   vehicleAdjustment Float          @default(0)
+  couponCode        String?
+  discountAmount    Float          @default(0)
   depositAmount     Float          @default(0)
   remainingAmount   Float          @default(0)
   status            BookingStatus  @default(PENDING)

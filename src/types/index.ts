@@ -113,9 +113,14 @@ export interface BookingState {
   date: string | null;
   startTime: string | null;
   customer: CustomerForm;
+  /** Final price, after any coupon discount. */
   totalPrice: number;
   totalDuration: number;
   vehicleAdjustment: number;
+  /** Coupon code the customer applied, as validated — null when none. */
+  couponCode: string | null;
+  /** Discount the coupon takes off, in euros. */
+  discount: number;
 }
 
 // ─── API Response Types ───────────────────────────────────────────────────────

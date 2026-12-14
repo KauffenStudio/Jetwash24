@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 
 import { BookingState, BookingStep, VehicleSize, Service, Addon, CustomerForm } from '@/types';
 import { getVehicleAdjustment } from '@/lib/utils';
+import { couponDiscount, matchCoupon } from '@/lib/coupon';
 
 import StepIndicator from './StepIndicator';
 import BookingSummary from './BookingSummary';
@@ -35,6 +36,8 @@ function makeInitialState(preSelectedService: Service | null): BookingState {
     totalPrice: preSelectedService?.price ?? 0,
     totalDuration: preSelectedService?.duration ?? 0,
     vehicleAdjustment: 0,
+    couponCode: null,
+    discount: 0,
   };
 }
 
@@ -45,21 +48,27 @@ type BookingAction =
   | { type: 'SET_DATE'; payload: string }
   | { type: 'SET_TIME'; payload: string }
   | { type: 'SET_CUSTOMER'; payload: Partial<CustomerForm> }
+  | { type: 'SET_COUPON'; payload: string | null }
   | { type: 'NEXT_STEP' }
   | { type: 'PREV_STEP' }
   | { type: 'SET_STEP'; payload: BookingStep };
 
 function recalculate(state: BookingState): BookingState {
-  if (!state.service) return { ...state, totalPrice: 0, totalDuration: 0 };
+  if (!state.service) return { ...state, totalPrice: 0, totalDuration: 0, discount: 0 };
 
   const vehicleAdj = state.vehicleSize ? getVehicleAdjustment(state.vehicleSize) : 0;
   const addonsPrice = state.selectedAddons.reduce((sum, a) => sum + a.price, 0);
   const addonsDuration = state.selectedAddons.reduce((sum, a) => sum + a.duration, 0);
 
+  const subtotal = state.service.price + vehicleAdj + addonsPrice;
+  // Same rounding as the booking API, so the total shown is the total charged.
+  const discount = couponDiscount(subtotal, matchCoupon(state.couponCode));
+
   return {
     ...state,
     vehicleAdjustment: vehicleAdj,
-    totalPrice: state.service.price + vehicleAdj + addonsPrice,
+    discount,
+    totalPrice: Math.round((subtotal - discount) * 100) / 100,
     totalDuration: state.service.duration + addonsDuration,
   };
 }
@@ -86,6 +95,8 @@ function reducer(state: BookingState, action: BookingAction): BookingState {
       return { ...state, startTime: action.payload };
     case 'SET_CUSTOMER':
       return { ...state, customer: { ...state.customer, ...action.payload } };
+    case 'SET_COUPON':
+      return recalculate({ ...state, couponCode: action.payload });
     case 'NEXT_STEP':
       return { ...state, step: Math.min(5, state.step + 1) as BookingStep };
     case 'PREV_STEP':
@@ -140,6 +151,10 @@ export default function BookingWizard({ services, addons, preSelectedService, de
     dispatch({ type: 'SET_CUSTOMER', payload: data });
   }, []);
 
+  const handleSetCoupon = useCallback((code: string | null) => {
+    dispatch({ type: 'SET_COUPON', payload: code });
+  }, []);
+
   const handleNext = useCallback(() => dispatch({ type: 'NEXT_STEP' }), []);
   const handleBack = useCallback(() => dispatch({ type: 'PREV_STEP' }), []);
 
@@ -159,6 +174,7 @@ export default function BookingWizard({ services, addons, preSelectedService, de
         totalPrice: state.totalPrice,
         totalDuration: state.totalDuration,
         vehicleAdjustment: state.vehicleAdjustment,
+        couponCode: state.couponCode ?? undefined,
         locale,
       }),
     });
@@ -232,6 +248,9 @@ export default function BookingWizard({ services, addons, preSelectedService, de
               <CustomerStep
                 customer={state.customer}
                 depositAmount={depositAmount}
+                couponCode={state.couponCode}
+                discount={state.discount}
+                onCouponChange={handleSetCoupon}
                 onChange={handleSetCustomer}
                 onConfirm={handleConfirm}
                 onBack={handleBack}

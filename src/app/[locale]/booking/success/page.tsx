@@ -73,6 +73,12 @@ export default async function SuccessPage({ params, searchParams }: SuccessPageP
               )}
               <Row label={locale === 'pt' ? 'Veículo' : 'Vehicle'} value={booking.customer.carModel} />
               <Row label={locale === 'pt' ? 'Duração' : 'Duration'} value={formatDurationLabel(booking.totalDuration, locale)} />
+              {booking.discountAmount > 0 && (
+                <div className="pt-3 border-t border-surface-200 flex justify-between text-green-600">
+                  <span>{locale === 'pt' ? `Desconto ${booking.couponCode ?? ''}` : `${booking.couponCode ?? ''} discount`}</span>
+                  <span>−{formatPrice(booking.discountAmount)}</span>
+                </div>
+              )}
               <div className="pt-3 border-t border-surface-200 flex justify-between font-bold">
                 <span>Total</span>
                 <span className="text-gold">{formatPrice(booking.totalPrice)}</span>

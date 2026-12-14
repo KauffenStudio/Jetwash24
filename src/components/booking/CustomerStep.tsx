@@ -3,21 +3,53 @@
 import { useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { CustomerForm } from '@/types';
+import { formatPrice } from '@/lib/utils';
+import { matchCoupon } from '@/lib/coupon';
 
 interface CustomerStepProps {
   customer: CustomerForm;
   depositAmount: number;
+  couponCode: string | null;
+  discount: number;
+  onCouponChange: (code: string | null) => void;
   onChange: (data: Partial<CustomerForm>) => void;
   onConfirm: () => Promise<void>;
   onBack: () => void;
 }
 
-export default function CustomerStep({ customer, depositAmount, onChange, onConfirm, onBack }: CustomerStepProps) {
+export default function CustomerStep({
+  customer,
+  depositAmount,
+  couponCode,
+  discount,
+  onCouponChange,
+  onChange,
+  onConfirm,
+  onBack,
+}: CustomerStepProps) {
   const t = useTranslations('booking.step5');
   const tCommon = useTranslations('common');
   const locale = useLocale();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [couponInput, setCouponInput] = useState('');
+  const [couponError, setCouponError] = useState(false);
   const hasDeposit = depositAmount > 0;
+  const isPt = locale === 'pt';
+
+  // Pasting (or typing) a valid code applies it at once — no button needed.
+  const onCouponInput = (value: string) => {
+    setCouponInput(value);
+    setCouponError(false);
+    const coupon = matchCoupon(value);
+    if (coupon) onCouponChange(coupon.code);
+  };
+
+  const applyCoupon = () => {
+    const coupon = matchCoupon(couponInput);
+    if (coupon) onCouponChange(coupon.code);
+    else setCouponError(couponInput.trim().length > 0);
+  };
 
   const isValid =
     customer.name.trim() &&
@@ -28,8 +60,11 @@ export default function CustomerStep({ customer, depositAmount, onChange, onConf
 
   const handleBook = async () => {
     setLoading(true);
+    setError(null);
     try {
       await onConfirm();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -84,6 +119,64 @@ export default function CustomerStep({ customer, depositAmount, onChange, onConf
           {field('licensePlate', t('licensePlate'), t('licensePlatePlaceholder'))}
         </div>
         {field('notes', t('notes'), t('notesPlaceholder'), false, 'text', true)}
+
+        {/* Discount code */}
+        <div>
+          <label htmlFor="coupon" className="block text-sm font-semibold text-black mb-1.5">
+            {isPt ? 'Código de desconto' : 'Discount code'}
+          </label>
+          {couponCode ? (
+            <div className="flex items-center justify-between gap-3 rounded-lg border-2 border-green-600/30 bg-green-50 px-4 py-3">
+              <p className="text-sm text-green-800">
+                <span className="font-bold tracking-wider">{couponCode}</span>{' '}
+                {isPt ? 'aplicado' : 'applied'} · −{formatPrice(discount)}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  onCouponChange(null);
+                  setCouponInput('');
+                }}
+                className="text-xs text-surface-500 underline underline-offset-2 hover:text-black"
+              >
+                {isPt ? 'Remover' : 'Remove'}
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="flex gap-2">
+                <input
+                  id="coupon"
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => onCouponInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') applyCoupon();
+                  }}
+                  placeholder={isPt ? 'Cole aqui o seu código' : 'Paste your code here'}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  aria-invalid={couponError}
+                  aria-describedby={couponError ? 'coupon-error' : undefined}
+                  className="min-w-0 flex-1 px-4 py-3 border-2 border-surface-200 rounded-lg text-black uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal placeholder-surface-400 focus:outline-none focus:border-black transition-colors text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={applyCoupon}
+                  className="px-5 py-3 border-2 border-black text-black text-sm font-bold rounded-lg hover:bg-black hover:text-white transition-colors"
+                >
+                  {isPt ? 'Aplicar' : 'Apply'}
+                </button>
+              </div>
+              {couponError && (
+                <p id="coupon-error" role="alert" className="mt-1.5 text-xs text-red-600">
+                  {isPt ? 'Este código não é válido ou já expirou.' : 'This code is not valid or has expired.'}
+                </p>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       {hasDeposit && (
@@ -101,6 +194,12 @@ export default function CustomerStep({ customer, depositAmount, onChange, onConf
       )}
 
       <p className="mt-4 text-xs text-surface-400">{t('privacy')}</p>
+
+      {error && (
+        <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       <div className="flex justify-between mt-8">
         <button

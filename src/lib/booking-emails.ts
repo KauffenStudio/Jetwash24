@@ -13,6 +13,8 @@ export type BookingWithDetails = {
   date: Date | string;
   vehicleSize: string;
   vehicleAdjustment: number;
+  couponCode: string | null;
+  discountAmount: number;
   totalDuration: number;
   totalPrice: number;
   depositAmount: number;
@@ -172,6 +174,7 @@ const COPY = {
     price: 'Serviço e preço',
     sizeSurcharge: 'Acréscimo de tamanho',
     total: 'Total',
+    discount: (code: string) => `Desconto ${code}`.trim(),
     deposit: 'Sinal pago online',
     remaining: 'A pagar no local',
     payOnSite: 'O restante paga-se no fim do serviço: dinheiro, cartão ou MB Way.',
@@ -206,6 +209,7 @@ const COPY = {
     price: 'Service and price',
     sizeSurcharge: 'Vehicle size surcharge',
     total: 'Total',
+    discount: (code: string) => `${code} discount`.trim(),
     deposit: 'Deposit paid online',
     remaining: 'To pay on site',
     payOnSite: 'The balance is paid once the service is finished: cash, card or MB Way.',
@@ -235,7 +239,8 @@ function buildCustomerEmailHtml(booking: BookingWithDetails, locale: EmailLocale
   const firstName = esc(booking.customer.name.trim().split(/\s+/)[0] ?? booking.customer.name);
   const serviceName = locale === 'pt' ? booking.service.namePt : booking.service.nameEn;
   const addonsTotal = booking.addons.reduce((sum, a) => sum + a.addon.price, 0);
-  const servicePrice = booking.totalPrice - booking.vehicleAdjustment - addonsTotal;
+  // totalPrice is after the discount; add it back to recover the list price.
+  const servicePrice = booking.totalPrice + booking.discountAmount - booking.vehicleAdjustment - addonsTotal;
   const hasDeposit = booking.depositAmount > 0;
   const sizeLabel = VEHICLE_SIZE_LABEL[locale][booking.vehicleSize] ?? booking.vehicleSize;
 
@@ -247,6 +252,9 @@ function buildCustomerEmailHtml(booking: BookingWithDetails, locale: EmailLocale
     ...booking.addons.map((a) =>
       row(esc(locale === 'pt' ? a.addon.namePt : a.addon.nameEn), `+${money(a.addon.price, locale)}`, { strong: false })
     ),
+    booking.discountAmount > 0
+      ? row(c.discount(booking.couponCode ?? ''), `−${money(booking.discountAmount, locale)}`, { color: '#16A34A' })
+      : '',
     row(c.total, money(booking.totalPrice, locale), { size: 16, last: !hasDeposit }),
     hasDeposit ? row(c.deposit, `−${money(booking.depositAmount, locale)}`, { color: '#16A34A' }) : '',
     hasDeposit ? row(c.remaining, money(booking.remainingAmount, locale), { size: 18, color: GOLD, last: true }) : '',
@@ -371,6 +379,7 @@ function buildAdminEmailHtml(booking: BookingWithDetails, dateStr: string, local
       <tr><td style="${cell}">Carro:</td><td style="padding: 8px 0;">${esc(booking.customer.carModel)} (${VEHICLE_SIZE_LABEL.pt[booking.vehicleSize] ?? booking.vehicleSize})</td></tr>
       <tr><td style="${cell}">Matrícula:</td><td style="padding: 8px 0;">${esc(booking.customer.licensePlate)}</td></tr>
       <tr><td style="${cell}">Duração:</td><td style="padding: 8px 0;">${formatDurationLabel(booking.totalDuration, 'pt')}</td></tr>
+      ${booking.discountAmount > 0 ? `<tr><td style="${cell}">Desconto:</td><td style="padding: 8px 0; color: #16A34A; font-weight: bold;">−${money(booking.discountAmount, 'pt')} (${esc(booking.couponCode ?? '')})</td></tr>` : ''}
       <tr><td style="${cell} font-weight: bold;">Total:</td><td style="padding: 8px 0; font-weight: bold; color: ${GOLD}; font-size: 18px;">${money(booking.totalPrice, 'pt')}</td></tr>
       ${hasDeposit ? `<tr><td style="${cell}">Sinal pago:</td><td style="padding: 8px 0; color: #16A34A; font-weight: bold;">${money(booking.depositAmount, 'pt')}</td></tr>
       <tr><td style="${cell}">A receber no local:</td><td style="padding: 8px 0; font-weight: bold;">${money(booking.remainingAmount, 'pt')}</td></tr>` : ''}

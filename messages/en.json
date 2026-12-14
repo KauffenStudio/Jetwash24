@@ -266,37 +266,31 @@
     "tooltip": "Chat with us on WhatsApp"
   },
   "promo": {
-    "eyebrow": "Christmas Offer",
-    "title": "Until 31 December: inside or out for €39.90",
-    "subtitle": "Pick the Express Interior or the Express Exterior Wash — each €39.90 instead of €50. Or treat your car to both before the holidays.",
-    "save": "You save €{amount} on each service.",
+    "eyebrow": "Year-end offer",
+    "title": "off every service",
+    "subtitle": "On bookings made by 31 December. Copy the code and paste it in the last step of your booking.",
+    "codeLabel": "Your code",
+    "copy": "Copy code",
+    "copied": "Copied! Now just paste it when booking",
+    "steps": [
+      "Copy the code",
+      "Pick your service, day and time",
+      "Paste the code in the last step — the discount shows in the total straight away"
+    ],
     "countdown": {
       "label": "Ends in",
       "days": "days",
-      "hours": "hrs",
+      "hours": "hours",
       "minutes": "min",
       "seconds": "sec"
     },
-    "interiorTitle": "Express Interior",
-    "interiorIncludes": [
-      "Interior vacuum",
-      "Dashboard and door plastics",
-      "Interior glass and odour neutraliser"
-    ],
-    "ctaInterior": "Book interior",
-    "exteriorTitle": "Express Exterior Wash",
-    "exteriorIncludes": [
-      "Hand wash — no roller brushes",
-      "Wheels cleaned, tyres dressed",
-      "Microfibre drying"
-    ],
-    "ctaExterior": "Book exterior",
-    "whatsapp": "I'd rather message on WhatsApp",
-    "whatsappMessage": "Hi! I'd like the Christmas offer: €39.90 express interior / express exterior wash.",
-    "finePrint": "Price per service for a small car; +€10 medium, +€20 SUV, +€30 large vehicle, +€50 supercar. Valid on bookings made up to 31 December 2026, subject to availability.",
+    "cta": "Copy code and book",
+    "ctaOnBooking": "Copy code and continue",
+    "finePrint": "20% off the booking total (service, vehicle size and extras). Valid on bookings made by 31 December 2026, subject to availability. The €5 deposit still applies and comes off the total.",
     "dismiss": "Not now, thanks",
     "aria": {
-      "close": "Close offer"
+      "close": "Close offer",
+      "open": "See the 20% discount code"
     }
   }
 }

@@ -6,6 +6,7 @@ import { getAvailableSlots, calculateEndTime } from '@/lib/availability';
 import { getVehicleAdjustment } from '@/lib/utils';
 import { sendBookingEmails } from '@/lib/booking-emails';
 import { getStripe, isStripeConfigured, DEPOSIT_AMOUNT } from '@/lib/stripe';
+import { couponDiscount, matchCoupon } from '@/lib/coupon';
 import { z } from 'zod';
 import { parseISO, startOfDay, endOfDay } from 'date-fns';
 
@@ -35,6 +36,7 @@ const createBookingSchema = z.object({
   totalDuration: z.number().int().positive(),
   vehicleAdjustment: z.number(),
   locale: z.enum(['pt', 'en']).optional().default('pt'),
+  couponCode: z.string().max(40).optional(),
   captchaToken: z.string().min(1).optional(),
 });
 
@@ -99,7 +101,23 @@ export async function POST(req: NextRequest) {
     startTime,
     customer: customerData,
     locale,
+    couponCode,
   } = parsed.data;
+
+  // A code that was sent but doesn't apply is refused outright rather than
+  // silently booked at full price — the customer expects the discount.
+  const coupon = matchCoupon(couponCode);
+  if (couponCode?.trim() && !coupon) {
+    return NextResponse.json(
+      {
+        error:
+          locale === 'pt'
+            ? 'O código de desconto não é válido ou já expirou.'
+            : 'The discount code is not valid or has expired.',
+      },
+      { status: 400 },
+    );
+  }
 
   // Verify the service exists and is still offered (a stale wizard page could
   // still submit a retired service).
@@ -117,7 +135,9 @@ export async function POST(req: NextRequest) {
   const addonsDuration = addons.reduce((sum, a) => sum + a.duration, 0);
   const addonsPrice = addons.reduce((sum, a) => sum + a.price, 0);
   const vehicleAdj = getVehicleAdjustment(vehicleSize);
-  const calculatedPrice = service.price + vehicleAdj + addonsPrice;
+  const subtotal = service.price + vehicleAdj + addonsPrice;
+  const discountAmount = couponDiscount(subtotal, coupon);
+  const calculatedPrice = Math.round((subtotal - discountAmount) * 100) / 100;
   const calculatedDuration = service.duration + addonsDuration;
 
   // Re-check availability (prevent race conditions)
@@ -185,6 +205,8 @@ export async function POST(req: NextRequest) {
       totalDuration: calculatedDuration,
       totalPrice: calculatedPrice,
       vehicleAdjustment: vehicleAdj,
+      couponCode: coupon?.code ?? null,
+      discountAmount,
       depositAmount,
       remainingAmount,
       paymentExpiresAt,
@@ -219,7 +241,7 @@ export async function POST(req: NextRequest) {
             unit_amount: Math.round(depositAmount * 100),
             product_data: {
               name: `Sinal de reserva — ${service.namePt}`,
-              description: `Sinal descontado do total (${calculatedPrice.toFixed(2)}€). Restante de ${remainingAmount.toFixed(2)}€ pago no local.`,
+              description: `Sinal descontado do total (${calculatedPrice.toFixed(2)}€${coupon ? `, já com ${coupon.code} −${coupon.percent}%` : ''}). Restante de ${remainingAmount.toFixed(2)}€ pago no local.`,
             },
           },
         },
